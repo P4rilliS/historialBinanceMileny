@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Auditoría Binance IA — Verificación Inteligente de Pagos</title>
+    <script>
+      (function () {
+        try {
+          var temaGuardado = window.localStorage.getItem('tema_auditoria_binance');
+          var esOscuro = temaGuardado ? temaGuardado === 'oscuro' : true;
+          document.documentElement.classList.toggle('dark', esOscuro);
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e11'/%3E%3Cpath d='M32 10L50 20v14c0 11.5-7.7 21.8-18 25-10.3-3.2-18-13.5-18-25V20L32 10z' fill='%23f59e0b' fill-opacity='0.18' stroke='%23f59e0b' stroke-width='3'/%3E%3Cpath d='M24 32l6 6 11-12' fill='none' stroke='%2310b981' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body class="bg-slate-100 text-slate-900 dark:bg-[#0b0e11] dark:text-slate-100 antialiased transition-colors duration-300 selection:bg-amber-500/30 selection:text-amber-900 dark:selection:text-amber-200">
+    <div id="raiz"></div>
+    <script type="module" src="/src/principal.jsx"></script>
+  </body>
+</html>
