@@ -178,7 +178,7 @@ export default function ModalResultadoPago({
 
           {esAprobado ? (
             <p className="text-center text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
-              {datos?.mensaje || 'Pago verificado exitosamente en Binance y registrado en MongoDB.'}
+              {datos?.mensaje || 'Pago verificado exitosamente en Binance y registrado en la Base de Datos.'}
             </p>
           ) : (
             <div
@@ -196,7 +196,7 @@ export default function ModalResultadoPago({
               </div>
               <p className="break-words">
                 {datos?.mensaje ||
-                  'No fue posible validar esta operación contra Gemini IA o la API oficial de Binance.'}
+                  'No fue posible validar esta operación con Inteligencia Artificial ni contra la API oficial de Binance.'}
               </p>
               {datosBinance?.motivo && datosBinance.motivo !== datos?.mensaje && (
                 <p className="mt-2 border-t border-current/15 pt-2 text-xs opacity-90 break-words">
@@ -249,7 +249,7 @@ export default function ModalResultadoPago({
                     <div className="flex min-w-0 items-center gap-1.5 font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
                       <Landmark className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                       <span className="truncate">
-                        {esDuplicado ? 'Registro Original en MongoDB' : 'Datos Oficiales de la Orden'}
+                        {esDuplicado ? 'Registro Original en Base de Datos' : 'Datos Oficiales de la Orden'}
                       </span>
                     </div>
                     {ordenRegistro.idTransaccion && (
@@ -319,7 +319,7 @@ export default function ModalResultadoPago({
                       <div className="flex items-center gap-1.5 font-semibold">
                         <Clock className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
                         <span>
-                          {esDuplicado ? 'Cobrado originalmente el: ' : 'Registrado en MongoDB: '}
+                          {esDuplicado ? 'Cobrado originalmente el: ' : 'Registrado en Base de Datos: '}
                           {formatearFechaHora(ordenRegistro.fechaRegistro)}
                         </span>
                       </div>
@@ -340,13 +340,13 @@ export default function ModalResultadoPago({
                 </div>
               )}
 
-              {/* Bloque B: Datos leídos por Gemini IA */}
+              {/* Bloque B: Datos leídos por Inteligencia Artificial */}
               {datosIA && (
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs dark:border-slate-800 dark:bg-slate-900">
                   <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-slate-200 pb-2 dark:border-slate-800">
                     <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
-                      <Sparkles className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-                      <span>Datos Leídos por Gemini IA</span>
+                      <Sparkles className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                      <span>Datos Leídos por Inteligencia Artificial</span>
                     </div>
                     <span className="rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
                       Confianza: {datosIA.confianzaPorcentaje ?? 0}%
@@ -392,7 +392,7 @@ export default function ModalResultadoPago({
                     {datos?.etapa || 'VALIDACIÓN'}
                   </p>
                   <p className="mt-1">
-                    No se encontró ninguna orden registrada en MongoDB ni datos de captura asociados a este intento.
+                    No se encontró ninguna orden registrada en la Base de Datos ni datos de captura asociados a este intento.
                   </p>
                 </div>
               )}

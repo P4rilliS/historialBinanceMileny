@@ -52,7 +52,7 @@ export const etiquetaTipoOperacion = (tipo) => {
  * Devuelve una etiqueta legible para el origen de la verificación.
  */
 export const etiquetaOrigenVerificacion = (origen) => {
-  if (origen === 'CAPTURE_IA') return 'Capture IA (Gemini)';
+  if (origen === 'CAPTURE_IA') return 'Capture (Inteligencia Artificial)';
   if (origen === 'ID_MANUAL') return 'ID Manual';
   return origen || 'No especificado';
 };

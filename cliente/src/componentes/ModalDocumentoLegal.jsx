@@ -14,15 +14,15 @@ const DOCUMENTOS_LEGALES = {
         ]
       },
       {
-        subtitulo: '2. Procesamiento en memoria de comprobantes con Google Gemini',
+        subtitulo: '2. Procesamiento en memoria de comprobantes con Inteligencia Artificial',
         parrafos: [
-          'Las imágenes o capturas de comprobantes que subes o pegas para verificación se reciben exclusivamente en memoria RAM del servidor (sin almacenamiento permanente en disco) y se envían cifradas por HTTPS a la API de Google Gemini únicamente para extraer datos estructurados (ID de transacción, monto y confianza visual). Una vez concluido el análisis, el buffer binario de la imagen se descarta inmediatamente.'
+          'Las imágenes o capturas de comprobantes que subes o pegas para verificación se reciben exclusivamente en memoria RAM del servidor (sin almacenamiento permanente en disco) y se envían cifradas por HTTPS al motor de Inteligencia Artificial únicamente para extraer datos estructurados (ID de transacción, monto y confianza visual). Una vez concluido el análisis, el buffer binario de la imagen se descarta inmediatamente.'
         ]
       },
       {
         subtitulo: '3. Cifrado AES-256-GCM de credenciales API',
         parrafos: [
-          'Las API Keys y Secret Keys de Binance (y cualquier clave opcional de Gemini) que configure cada empresa se cifran en el servidor mediante el algoritmo autenticado AES-256-GCM con vector de inicialización aleatorio antes de persistirse en MongoDB Atlas. Las claves descifradas solo existen temporalmente en memoria durante la firma HMAC-SHA256 de la verificación y jamás se devuelven al navegador.'
+          'Las API Keys y Secret Keys de Binance (y cualquier clave opcional de Inteligencia Artificial) que configure cada empresa se cifran en el servidor mediante el algoritmo autenticado AES-256-GCM con vector de inicialización aleatorio antes de persistirse en la Base de Datos. Las claves descifradas solo existen temporalmente en memoria durante la firma HMAC-SHA256 de la verificación y jamás se devuelven al navegador.'
         ]
       },
       {
@@ -53,7 +53,7 @@ const DOCUMENTOS_LEGALES = {
       {
         subtitulo: '3. Naturaleza informativa y disponibilidad del servicio',
         parrafos: [
-          'La validación final depende de la respuesta en tiempo real de los servicios oficiales de Binance, Google Gemini y MongoDB Atlas. Aunque aplicamos sincronización horaria automática y tolerancia ante latencia, el servicio puede experimentar interrupciones temporales por mantenimiento o indisponibilidad de terceros proveedores.'
+          'La validación final depende de la respuesta en tiempo real de la API oficial de Binance, el motor de Inteligencia Artificial y la Base de Datos en la nube. Aunque aplicamos sincronización horaria automática y tolerancia ante latencia, el servicio puede experimentar interrupciones temporales por mantenimiento o indisponibilidad de terceros proveedores.'
         ]
       },
       {

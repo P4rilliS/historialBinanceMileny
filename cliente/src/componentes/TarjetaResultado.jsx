@@ -31,7 +31,7 @@ export default function TarjetaResultado({ resultado, alIrAConfigurarApis }) {
           Dictamen de Auditoría en Espera
         </h3>
         <p className="mt-1.5 max-w-md text-xs leading-relaxed text-slate-600 dark:text-slate-400 sm:text-sm">
-          Cuando verifiques un comprobante o ID manual, aquí verás el diagnóstico completo: lectura de Gemini IA, filtro de duplicados y confirmación real de Binance.
+          Cuando verifiques un comprobante o ID manual, aquí verás el diagnóstico completo: lectura con Inteligencia Artificial, filtro de duplicados y confirmación real de Binance.
         </p>
       </section>
     );
@@ -59,7 +59,7 @@ export default function TarjetaResultado({ resultado, alIrAConfigurarApis }) {
       iconoColor: 'text-emerald-600 dark:text-emerald-400',
       subtituloColor: 'text-emerald-800 dark:text-emerald-200',
       titulo: 'Pago Verificado y Blindado',
-      subtitulo: 'Confirmado en Binance y registrado en MongoDB sin duplicidad.',
+      subtitulo: 'Confirmado en Binance y registrado en la Base de Datos sin duplicidad.',
       Icono: CheckCircle2
     };
   } else if (esDiscrepante) {
@@ -142,15 +142,15 @@ export default function TarjetaResultado({ resultado, alIrAConfigurarApis }) {
         </div>
       </div>
 
-      {/* Tarjetas de comparación: Gemini IA vs Binance / MongoDB */}
+      {/* Tarjetas de comparación: Inteligencia Artificial vs Binance / Base de Datos */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {/* Columna 1: Datos extraídos por Gemini IA */}
+        {/* Columna 1: Datos extraídos por Inteligencia Artificial */}
         <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-4 transition-colors duration-300 dark:border-slate-800 dark:bg-slate-900">
           <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-200 pb-2.5 dark:border-slate-800">
             <div className="flex min-w-0 items-center gap-2">
               <Sparkles className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden="true" />
               <h4 className="truncate text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
-                Lectura Gemini IA
+                Lectura de Inteligencia Artificial
               </h4>
             </div>
             {datosIA && (
@@ -223,18 +223,18 @@ export default function TarjetaResultado({ resultado, alIrAConfigurarApis }) {
             </div>
           ) : (
             <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-              Esta auditoría se ejecutó mediante ingreso manual de identificador, por lo que se omitió la lectura visual por cámara/imagen de Gemini IA.
+              Esta auditoría se ejecutó mediante ingreso manual de identificador, por lo que se omitió la lectura visual por cámara/imagen con Inteligencia Artificial.
             </p>
           )}
         </div>
 
-        {/* Columna 2: Datos oficiales de Binance / Registro en MongoDB */}
+        {/* Columna 2: Datos oficiales de Binance / Registro en Base de Datos */}
         <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-4 transition-colors duration-300 dark:border-slate-800 dark:bg-slate-900">
           <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-200 pb-2.5 dark:border-slate-800">
             <div className="flex min-w-0 items-center gap-2">
               <Landmark className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
               <h4 className="truncate text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
-                {esDuplicado ? 'Cobro Original en MongoDB' : 'Confirmación Binance y MongoDB'}
+                {esDuplicado ? 'Cobro Original en Base de Datos' : 'Confirmación Binance y Base de Datos'}
               </h4>
             </div>
             {idParaCopiar && (
@@ -329,7 +329,7 @@ export default function TarjetaResultado({ resultado, alIrAConfigurarApis }) {
           ) : (
             <div className="space-y-2 text-xs text-slate-600 dark:text-slate-400">
               <p>
-                No se generó ningún registro en MongoDB porque la validación oficial no fue superada.
+                No se generó ningún registro en la Base de Datos porque la validación oficial no fue superada.
               </p>
               {datosBinance?.motivo && (
                 <div className="rounded-lg border border-rose-200 bg-rose-100 p-2.5 text-rose-700 break-words dark:border-rose-500/30 dark:bg-rose-500/20 dark:text-rose-300">

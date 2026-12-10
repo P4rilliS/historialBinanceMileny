@@ -7,6 +7,7 @@ import {
   Building2
 } from 'lucide-react';
 import InterruptorTema from './InterruptorTema.jsx';
+import BotonInstalarApp from './BotonInstalarApp.jsx';
 
 const PESTANAS = [
   {
@@ -63,8 +64,9 @@ export default function BarraNavegacion({
             </div>
           </button>
 
-          {/* Interruptor de tema + Cerrar Sesión en móvil (seguro desde 320px) */}
-          <div className="flex shrink-0 items-center gap-2 lg:hidden">
+          {/* Instalar App + Interruptor de tema + Cerrar Sesión en móvil (seguro desde 320px) */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 lg:hidden">
+            <BotonInstalarApp compacto />
             <InterruptorTema />
 
             <button
@@ -115,8 +117,9 @@ export default function BarraNavegacion({
           })}
         </nav>
 
-        {/* Interruptor de tema + Cerrar Sesión en escritorio */}
-        <div className="hidden shrink-0 items-center gap-3 lg:flex">
+        {/* Instalar App + Interruptor de tema + Cerrar Sesión en escritorio */}
+        <div className="hidden shrink-0 items-center gap-2.5 lg:flex">
+          <BotonInstalarApp />
           <InterruptorTema />
 
           <button

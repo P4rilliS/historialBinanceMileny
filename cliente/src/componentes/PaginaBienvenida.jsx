@@ -21,30 +21,31 @@ import {
   FileText
 } from 'lucide-react';
 import InterruptorTema from './InterruptorTema.jsx';
+import BotonInstalarApp from './BotonInstalarApp.jsx';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const PASOS_ARQUITECTURA = [
   {
     numero: '01',
-    titulo: 'Lectura OCR con Google Gemini',
+    titulo: 'Lectura OCR con Inteligencia Artificial',
     icono: Sparkles,
     descripcion:
-      'Sube, arrastra o pega con Ctrl+V el capture del pago. Gemini 2.5 Flash analiza la imagen en memoria RAM con un esquema JSON estricto para extraer el Order ID, TxID, monto y moneda sin guardar archivos en disco.'
+      'Sube, arrastra o pega con Ctrl+V el capture del pago. Nuestra Inteligencia Artificial analiza la imagen en memoria RAM con un esquema estructurado para extraer el Order ID, TxID, monto y moneda sin guardar archivos en disco.'
   },
   {
     numero: '02',
-    titulo: 'Bloqueo Anti-Duplicados en MongoDB Atlas',
+    titulo: 'Bloqueo Anti-Duplicados en Base de Datos',
     icono: Database,
     descripcion:
-      'Antes de consultar a Binance, el sistema verifica el índice compuesto único { empresaId, idTransaccion }. Si el recibo ya fue cobrado anteriormente en tu empresa, frena la operación con alerta HTTP 409.'
+      'Antes de consultar a Binance, el sistema verifica el índice compuesto único por empresa en la Base de Datos. Si el recibo ya fue cobrado anteriormente en tu cuenta, frena la operación con alerta HTTP 409.'
   },
   {
     numero: '03',
     titulo: 'Validación Oficial de Solo Lectura en Binance',
     icono: Landmark,
     descripcion:
-      'El backend firma peticiones HMAC-SHA256 con reloj sincronizado contra Binance Pay y el historial de depósitos/transferencias internas para confirmar dinero real acreditado y emitir reportes PDF.'
+      'El servidor firma peticiones HMAC-SHA256 con reloj sincronizado contra Binance Pay y el historial de depósitos/transferencias internas para confirmar dinero real acreditado y emitir reportes PDF.'
   }
 ];
 
@@ -53,7 +54,7 @@ const PILARES_SEGURIDAD = [
     titulo: 'Cifrado AES-256-GCM en Reposo',
     icono: Lock,
     descripcion:
-      'Las credenciales API de cada empresa se cifran en el servidor con vector de inicialización aleatorio y etiqueta autenticada antes de llegar a MongoDB. Nunca viajan descifradas al navegador.'
+      'Las credenciales API de cada empresa se cifran en el servidor con vector de inicialización aleatorio y etiqueta autenticada antes de llegar a la Base de Datos. Nunca viajan descifradas al navegador.'
   },
   {
     titulo: 'Aislamiento Estricto por Empresa',
@@ -78,25 +79,25 @@ const INTEGRACIONES_TERCEROS = [
       'Consulta en tiempo real Binance Pay (/sapi/v1/pay/transactions) y Depósitos (/sapi/v1/capital/deposit/hisrec) usando firma HMAC-SHA256 de solo lectura.'
   },
   {
-    nombre: 'Google Gemini',
+    nombre: 'Inteligencia Artificial',
     rol: 'Extracción Visual Estructurada (OCR)',
     icono: Cpu,
     detalle:
-      'Procesa capturas en memoria mediante gemini-2.5-flash para leer Order IDs, TxIDs, montos y confianza visual sin almacenamiento permanente.'
+      'Procesa capturas en memoria mediante Inteligencia Artificial para leer Order IDs, TxIDs, montos y confianza visual sin almacenamiento permanente.'
   },
   {
-    nombre: 'MongoDB Atlas',
+    nombre: 'Base de Datos',
     rol: 'Persistencia y Candado Anti-Duplicados',
     icono: Database,
     detalle:
       'Almacena registros auditados aislados por empresa, bóveda cifrada AES-256-GCM e índice único compuesto para bloquear reintentos concurrentes.'
   },
   {
-    nombre: 'Hetzner Cloud',
+    nombre: 'Servidor en la Nube',
     rol: 'Infraestructura Linux + Nginx',
     icono: Cloud,
     detalle:
-      'Hospedaje en servidor Linux dedicado detrás de proxy inverso Nginx con HTTPS e IP pública fija autorizable en las restricciones de API de Binance.'
+      'Hospedaje en Servidor Linux dedicado detrás de proxy inverso Nginx con HTTPS e IP pública fija autorizable en las restricciones de API de Binance.'
   }
 ];
 
@@ -249,6 +250,7 @@ export default function PaginaBienvenida({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+            <BotonInstalarApp compacto />
             <InterruptorTema />
 
             <button
@@ -320,7 +322,7 @@ export default function PaginaBienvenida({
               </h1>
 
               <p className="animar-entrada-hero max-w-xl text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:text-base">
-                Combina lectura visual con <strong className="text-slate-900 dark:text-white">Google Gemini</strong>, candado anti-duplicados aislado en <strong className="text-slate-900 dark:text-white">MongoDB Atlas</strong> y verificación criptográfica directa contra la API oficial de tu cuenta Binance.
+                Combina lectura visual con <strong className="text-slate-900 dark:text-white">Inteligencia Artificial</strong>, candado anti-duplicados aislado en <strong className="text-slate-900 dark:text-white">Base de Datos</strong> y verificación criptográfica directa contra la API oficial de tu cuenta Binance.
               </p>
 
               <div className="animar-entrada-hero flex flex-col gap-3 pt-1 sm:flex-row">
@@ -417,7 +419,7 @@ export default function PaginaBienvenida({
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center justify-between gap-1">
                         <span className="font-bold text-slate-900 dark:text-slate-100">
-                          1. Lectura IA Gemini
+                          1. Lectura de Inteligencia Artificial
                         </span>
                         <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
                           Confianza: 99%
@@ -452,7 +454,7 @@ export default function PaginaBienvenida({
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center justify-between gap-1">
                         <span className="font-bold text-slate-900 dark:text-slate-100">
-                          2. Filtro Anti-Duplicados MongoDB
+                          2. Filtro Anti-Duplicados en Base de Datos
                         </span>
                         <span
                           className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${

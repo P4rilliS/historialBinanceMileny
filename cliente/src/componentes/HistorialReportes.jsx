@@ -359,7 +359,7 @@ export default function HistorialReportes({ contadorRecarga }) {
             {resumen.intentosDuplicadosBloqueados ?? 0}
           </p>
           <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">
-            Reintentos de comprobantes repetidos bloqueados por MongoDB
+            Reintentos de comprobantes repetidos bloqueados por la Base de Datos
           </p>
         </article>
       </section>
@@ -527,7 +527,7 @@ export default function HistorialReportes({ contadorRecarga }) {
         {cargando ? (
           <div className="flex min-h-[200px] flex-col items-center justify-center gap-3 text-sm text-slate-600 dark:text-slate-400">
             <Loader2 className="h-7 w-7 animate-spin text-amber-500 dark:text-amber-400" />
-            <span>Consultando transacciones en MongoDB...</span>
+            <span>Consultando transacciones en la Base de Datos...</span>
           </div>
         ) : transacciones.length === 0 ? (
           <div className="flex min-h-[200px] flex-col items-center justify-center gap-2 text-center">

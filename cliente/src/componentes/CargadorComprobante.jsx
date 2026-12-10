@@ -160,7 +160,7 @@ export default function CargadorComprobante({
           Auditar Nuevo Comprobante
         </h2>
         <p className="text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
-          Elige entre analizar un capture automáticamente con Gemini IA o consultar un ID de forma directa.
+          Elige entre analizar un capture automáticamente con Inteligencia Artificial o consultar un ID de forma directa.
         </p>
       </div>
 

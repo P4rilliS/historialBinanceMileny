@@ -12,17 +12,17 @@ import {
 const CAPAS_SEGURIDAD = [
   {
     numero: 'Capa 1',
-    titulo: 'Lectura Inteligente con Gemini 2.5 Flash',
+    titulo: 'Lectura Inteligente con Inteligencia Artificial',
     icono: Sparkles,
     color:
       'text-amber-700 bg-amber-100 border-amber-300 dark:text-amber-400 dark:bg-amber-500/15 dark:border-amber-500/30',
     descripcion:
-      'Cuando subes o pegas (Ctrl+V) un capture, Gemini analiza la imagen usando un esquema JSON estricto. Extrae el Order ID de Binance Pay, ID de transferencia interna o TxID sin espacios, junto con el monto, moneda, remitente y nivel de confianza.',
+      'Cuando subes o pegas (Ctrl+V) un capture, la Inteligencia Artificial analiza la imagen usando un esquema JSON estricto. Extrae el Order ID de Binance Pay, ID de transferencia interna o TxID sin espacios, junto con el monto, moneda, remitente y nivel de confianza.',
     proteccion: 'Evita errores humanos de tipeo y descarta imágenes que no sean recibos válidos.'
   },
   {
     numero: 'Capa 2',
-    titulo: 'Candado Anti-Duplicados en MongoDB',
+    titulo: 'Candado Anti-Duplicados en Base de Datos',
     icono: Database,
     color:
       'text-amber-800 bg-amber-100 border-amber-300 dark:text-amber-300 dark:bg-amber-500/10 dark:border-amber-500/30',
@@ -64,7 +64,7 @@ export default function GuiaDidactica() {
           ¿Cómo protege Auditoría Binance IA cada cobro?
         </h2>
         <p className="mt-2 max-w-3xl text-xs leading-relaxed text-slate-600 dark:text-slate-400 sm:text-sm">
-          Una captura de pantalla nunca es prueba suficiente de pago. Esta plataforma utiliza inteligencia artificial únicamente para agilizar la lectura del recibo, pero la decisión final siempre proviene de dos fuentes infalsificables: tu base de datos MongoDB y la API oficial firmada de tu cuenta Binance.
+          Una captura de pantalla nunca es prueba suficiente de pago. Esta plataforma utiliza Inteligencia Artificial únicamente para agilizar la lectura del recibo, pero la decisión final siempre proviene de dos fuentes infalsificables: tu Base de Datos y la API oficial firmada de tu cuenta Binance.
         </p>
       </section>
 
