@@ -317,8 +317,8 @@ export default function HistorialReportes({ contadorRecarga }) {
             <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
               Total Recaudado Verificado
             </span>
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400">
-              <DollarSign className="h-5 w-5" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-400">
+              <DollarSign className="h-5 w-5" aria-hidden="true" />
             </div>
           </div>
           <p className="mt-3 text-xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
@@ -377,16 +377,17 @@ export default function HistorialReportes({ contadorRecarga }) {
                 Buscar por ID o Remitente
               </label>
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                 <input
                   id="filtro-busqueda"
                   type="text"
+                  autoComplete="off"
                   value={filtros.busqueda}
                   onChange={(e) =>
                     setFiltros((previo) => ({ ...previo, busqueda: e.target.value }))
                   }
                   placeholder="Order ID, TxID o nombre..."
-                  className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-slate-50 py-2 pl-9 pr-3 text-sm text-slate-900 placeholder-slate-400 transition-colors focus:border-amber-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder-slate-500"
+                  className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-slate-50 py-2 pl-9 pr-3 text-sm text-slate-900 placeholder-slate-500 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder-slate-400"
                 />
               </div>
             </div>
@@ -503,7 +504,11 @@ export default function HistorialReportes({ contadorRecarga }) {
 
       {/* Mensaje de error si falla la consulta */}
       {errorCarga && (
-        <div className="rounded-xl border border-rose-200 bg-rose-100 p-4 text-xs text-rose-700 dark:border-rose-500/40 dark:bg-rose-500/20 dark:text-rose-300 sm:text-sm">
+        <div
+          role="alert"
+          aria-live="polite"
+          className="rounded-xl border border-rose-300 bg-rose-100 p-4 text-xs font-medium text-rose-800 dark:border-rose-500/40 dark:bg-rose-500/20 dark:text-rose-200 sm:text-sm"
+        >
           {errorCarga}
         </div>
       )}

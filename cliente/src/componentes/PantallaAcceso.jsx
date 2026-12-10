@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ShieldCheck,
   Building2,
@@ -11,16 +11,21 @@ import {
   Loader2,
   AlertCircle,
   KeyRound,
-  Database
+  Database,
+  ArrowLeft
 } from 'lucide-react';
 import { iniciarSesionEmpresa, registrarEmpresa } from '../servicios/apiPagos.js';
 import { usarSesion } from '../contexto/ContextoSesion.jsx';
 import InterruptorTema from './InterruptorTema.jsx';
 
-export default function PantallaAcceso() {
+export default function PantallaAcceso({
+  modoInicial = 'INICIAR',
+  alVolverInicio,
+  alAbrirDocumentoLegal
+}) {
   const { guardarSesion } = usarSesion();
 
-  const [modoFormulario, setModoFormulario] = useState('INICIAR'); // 'INICIAR' | 'REGISTRAR'
+  const [modoFormulario, setModoFormulario] = useState(modoInicial); // 'INICIAR' | 'REGISTRAR'
   const [nombreEmpresa, setNombreEmpresa] = useState('');
   const [correo, setCorreo] = useState('');
   const [contrasena, setContrasena] = useState('');
@@ -28,6 +33,11 @@ export default function PantallaAcceso() {
   const [mostrarContrasena, setMostrarContrasena] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [mensajeError, setMensajeError] = useState('');
+
+  useEffect(() => {
+    setModoFormulario(modoInicial);
+    setMensajeError('');
+  }, [modoInicial]);
 
   const cambiarModo = (nuevoModo) => {
     setModoFormulario(nuevoModo);
@@ -84,55 +94,83 @@ export default function PantallaAcceso() {
   };
 
   return (
-    <div className="relative flex min-h-screen w-full max-w-full flex-col items-center justify-center overflow-x-hidden bg-slate-100 px-3 py-14 text-slate-900 transition-colors duration-300 dark:bg-[#0b0e11] dark:text-slate-100 sm:px-6">
-      {/* Interruptor de tema en la esquina superior derecha */}
-      <div className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6">
+    <div className="relative flex min-h-screen w-full max-w-full flex-col items-center justify-center overflow-x-hidden bg-slate-100 px-3 py-20 text-slate-900 transition-colors duration-300 dark:bg-[#0b0e11] dark:text-slate-100 sm:px-6">
+      {/* Barra superior: Volver al inicio + Interruptor de tema */}
+      <div className="absolute inset-x-0 top-0 z-20 mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-3 py-4 sm:px-6">
+        {alVolverInicio ? (
+          <button
+            type="button"
+            onClick={alVolverInicio}
+            className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-900 shadow-sm transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:border-slate-700 dark:bg-[#181a20] dark:text-slate-100 dark:hover:bg-slate-800 sm:text-sm"
+          >
+            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Volver al inicio</span>
+          </button>
+        ) : (
+          <span />
+        )}
+
         <InterruptorTema />
       </div>
 
-      <div className="w-full max-w-md space-y-6">
+      <main className="w-full max-w-md space-y-6">
         {/* Encabezado de marca */}
         <div className="flex flex-col items-center text-center">
-          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-300 bg-amber-100 text-amber-600 shadow-md dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-400">
-            <ShieldCheck className="h-7 w-7" />
+          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-300 bg-amber-100 text-amber-800 shadow-md dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-400">
+            <ShieldCheck className="h-7 w-7" aria-hidden="true" />
           </div>
           <h1 className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
             Auditoría Binance IA
           </h1>
-          <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
+          <p className="mt-1 text-xs text-slate-700 dark:text-slate-300 sm:text-sm">
             Plataforma multiempresa de verificación de pagos en Binance
           </p>
         </div>
 
         {/* Tarjeta de autenticación */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors duration-300 dark:border-slate-800 dark:bg-[#181a20] dark:shadow-none sm:p-6">
+        <section
+          aria-label={
+            modoFormulario === 'REGISTRAR'
+              ? 'Formulario de registro empresarial'
+              : 'Formulario de inicio de sesión'
+          }
+          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors duration-300 dark:border-slate-800 dark:bg-[#181a20] dark:shadow-none sm:p-6"
+        >
           {/* Selector Iniciar Sesión / Registrar Empresa */}
-          <div className="mb-5 grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 bg-slate-100 p-1 transition-colors duration-300 dark:border-slate-800 dark:bg-slate-900">
+          <div
+            role="tablist"
+            aria-label="Modo de acceso"
+            className="mb-5 grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 bg-slate-100 p-1 transition-colors duration-300 dark:border-slate-800 dark:bg-slate-900"
+          >
             <button
               type="button"
+              role="tab"
+              aria-selected={modoFormulario === 'INICIAR'}
               disabled={enviando}
               onClick={() => cambiarModo('INICIAR')}
-              className={`flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-bold transition-all sm:text-sm ${
+              className={`flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-bold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 sm:text-sm ${
                 modoFormulario === 'INICIAR'
                   ? 'bg-amber-400 text-slate-950 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+                  : 'text-slate-700 hover:text-slate-950 dark:text-slate-300 dark:hover:text-slate-100'
               }`}
             >
-              <LogIn className="h-4 w-4 shrink-0" />
+              <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Iniciar Sesión</span>
             </button>
 
             <button
               type="button"
+              role="tab"
+              aria-selected={modoFormulario === 'REGISTRAR'}
               disabled={enviando}
               onClick={() => cambiarModo('REGISTRAR')}
-              className={`flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-bold transition-all sm:text-sm ${
+              className={`flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-bold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 sm:text-sm ${
                 modoFormulario === 'REGISTRAR'
                   ? 'bg-amber-400 text-slate-950 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+                  : 'text-slate-700 hover:text-slate-950 dark:text-slate-300 dark:hover:text-slate-100'
               }`}
             >
-              <UserPlus className="h-4 w-4 shrink-0" />
+              <UserPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Registrar Empresa</span>
             </button>
           </div>
@@ -142,21 +180,25 @@ export default function PantallaAcceso() {
               <div>
                 <label
                   htmlFor="acceso-nombre-empresa"
-                  className="mb-1.5 block text-xs font-semibold text-slate-800 dark:text-slate-200"
+                  className="mb-1.5 block text-xs font-semibold text-slate-900 dark:text-slate-200"
                 >
                   Nombre de la Empresa
                 </label>
                 <div className="relative">
-                  <Building2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+                  <Building2
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400"
+                    aria-hidden="true"
+                  />
                   <input
                     id="acceso-nombre-empresa"
                     type="text"
                     required
+                    autoComplete="organization"
                     value={nombreEmpresa}
                     onChange={(e) => setNombreEmpresa(e.target.value)}
                     disabled={enviando}
                     placeholder="Ej: Comercializadora Andes C.A."
-                    className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-9 pr-3.5 text-sm text-slate-900 placeholder-slate-400 transition-colors focus:border-amber-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder-slate-500"
+                    className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-9 pr-3.5 text-sm text-slate-900 placeholder-slate-500 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder-slate-400"
                   />
                 </div>
               </div>
@@ -165,12 +207,15 @@ export default function PantallaAcceso() {
             <div>
               <label
                 htmlFor="acceso-correo"
-                className="mb-1.5 block text-xs font-semibold text-slate-800 dark:text-slate-200"
+                className="mb-1.5 block text-xs font-semibold text-slate-900 dark:text-slate-200"
               >
                 Correo Electrónico
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+                <Mail
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400"
+                  aria-hidden="true"
+                />
                 <input
                   id="acceso-correo"
                   type="email"
@@ -180,7 +225,7 @@ export default function PantallaAcceso() {
                   onChange={(e) => setCorreo(e.target.value)}
                   disabled={enviando}
                   placeholder="administracion@tuempresa.com"
-                  className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-9 pr-3.5 text-sm text-slate-900 placeholder-slate-400 transition-colors focus:border-amber-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder-slate-500"
+                  className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-9 pr-3.5 text-sm text-slate-900 placeholder-slate-500 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder-slate-400"
                 />
               </div>
             </div>
@@ -188,12 +233,15 @@ export default function PantallaAcceso() {
             <div>
               <label
                 htmlFor="acceso-contrasena"
-                className="mb-1.5 block text-xs font-semibold text-slate-800 dark:text-slate-200"
+                className="mb-1.5 block text-xs font-semibold text-slate-900 dark:text-slate-200"
               >
                 Contraseña
               </label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+                <Lock
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400"
+                  aria-hidden="true"
+                />
                 <input
                   id="acceso-contrasena"
                   type={mostrarContrasena ? 'text' : 'password'}
@@ -205,18 +253,18 @@ export default function PantallaAcceso() {
                   onChange={(e) => setContrasena(e.target.value)}
                   disabled={enviando}
                   placeholder="Mínimo 6 caracteres"
-                  className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-9 pr-11 text-sm text-slate-900 placeholder-slate-400 transition-colors focus:border-amber-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder-slate-500"
+                  className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-9 pr-11 text-sm text-slate-900 placeholder-slate-500 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder-slate-400"
                 />
                 <button
                   type="button"
                   onClick={() => setMostrarContrasena((previo) => !previo)}
-                  className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100"
-                  aria-label="Mostrar u ocultar contraseña"
+                  className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-slate-600 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:text-slate-300 dark:hover:text-white"
+                  aria-label={mostrarContrasena ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                 >
                   {mostrarContrasena ? (
-                    <EyeOff className="h-4 w-4" />
+                    <EyeOff className="h-4 w-4" aria-hidden="true" />
                   ) : (
-                    <Eye className="h-4 w-4" />
+                    <Eye className="h-4 w-4" aria-hidden="true" />
                   )}
                 </button>
               </div>
@@ -226,12 +274,15 @@ export default function PantallaAcceso() {
               <div>
                 <label
                   htmlFor="acceso-confirmar-contrasena"
-                  className="mb-1.5 block text-xs font-semibold text-slate-800 dark:text-slate-200"
+                  className="mb-1.5 block text-xs font-semibold text-slate-900 dark:text-slate-200"
                 >
                   Confirmar Contraseña
                 </label>
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+                  <Lock
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400"
+                    aria-hidden="true"
+                  />
                   <input
                     id="acceso-confirmar-contrasena"
                     type={mostrarContrasena ? 'text' : 'password'}
@@ -241,15 +292,22 @@ export default function PantallaAcceso() {
                     onChange={(e) => setConfirmarContrasena(e.target.value)}
                     disabled={enviando}
                     placeholder="Repite tu contraseña"
-                    className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-9 pr-3.5 text-sm text-slate-900 placeholder-slate-400 transition-colors focus:border-amber-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder-slate-500"
+                    className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-9 pr-3.5 text-sm text-slate-900 placeholder-slate-500 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder-slate-400"
                   />
                 </div>
               </div>
             )}
 
             {mensajeError && (
-              <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-100 p-3 text-xs text-rose-700 dark:border-rose-500/40 dark:bg-rose-500/20 dark:text-rose-300">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+              <div
+                role="alert"
+                aria-live="polite"
+                className="flex items-start gap-2 rounded-xl border border-rose-300 bg-rose-100 p-3 text-xs font-medium text-rose-800 dark:border-rose-500/40 dark:bg-rose-500/20 dark:text-rose-200"
+              >
+                <AlertCircle
+                  className="mt-0.5 h-4 w-4 shrink-0 text-rose-700 dark:text-rose-400"
+                  aria-hidden="true"
+                />
                 <span className="min-w-0 break-words">{mensajeError}</span>
               </div>
             )}
@@ -257,11 +315,11 @@ export default function PantallaAcceso() {
             <button
               type="submit"
               disabled={enviando}
-              className="flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-slate-950 shadow-sm transition-all hover:bg-amber-500 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-slate-950 shadow-sm transition-all hover:bg-amber-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {enviando ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                   <span>
                     {modoFormulario === 'REGISTRAR'
                       ? 'Creando cuenta empresarial...'
@@ -270,31 +328,59 @@ export default function PantallaAcceso() {
                 </>
               ) : modoFormulario === 'REGISTRAR' ? (
                 <>
-                  <UserPlus className="h-4 w-4" />
+                  <UserPlus className="h-4 w-4" aria-hidden="true" />
                   <span>Crear Cuenta de Empresa</span>
                 </>
               ) : (
                 <>
-                  <LogIn className="h-4 w-4" />
+                  <LogIn className="h-4 w-4" aria-hidden="true" />
                   <span>Ingresar al Panel</span>
                 </>
               )}
             </button>
+
+            {alAbrirDocumentoLegal && (
+              <p className="pt-1 text-center text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
+                Al continuar aceptas nuestros{' '}
+                <button
+                  type="button"
+                  onClick={() => alAbrirDocumentoLegal('terminos')}
+                  className="cursor-pointer font-bold text-amber-800 underline underline-offset-2 hover:text-amber-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:text-amber-400"
+                >
+                  Términos y Condiciones
+                </button>{' '}
+                y la{' '}
+                <button
+                  type="button"
+                  onClick={() => alAbrirDocumentoLegal('privacidad')}
+                  className="cursor-pointer font-bold text-amber-800 underline underline-offset-2 hover:text-amber-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:text-amber-400"
+                >
+                  Política de Privacidad
+                </button>
+                .
+              </p>
+            )}
           </form>
         </section>
 
         {/* Garantías de seguridad */}
-        <div className="grid grid-cols-1 gap-2.5 text-[11px] text-slate-600 dark:text-slate-400 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2.5 text-[11px] font-medium text-slate-700 dark:text-slate-300 sm:grid-cols-2">
           <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 shadow-sm transition-colors duration-300 dark:border-slate-800 dark:bg-[#181a20] dark:shadow-none">
-            <KeyRound className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+            <KeyRound
+              className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400"
+              aria-hidden="true"
+            />
             <span>Claves API cifradas con AES-256-GCM</span>
           </div>
           <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 shadow-sm transition-colors duration-300 dark:border-slate-800 dark:bg-[#181a20] dark:shadow-none">
-            <Database className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            <Database
+              className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400"
+              aria-hidden="true"
+            />
             <span>Historial y anti-duplicados aislados</span>
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

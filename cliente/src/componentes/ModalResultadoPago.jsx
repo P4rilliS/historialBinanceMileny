@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Check,
   X,
@@ -26,6 +26,8 @@ export default function ModalResultadoPago({
 }) {
   const [mostrarDetalles, setMostrarDetalles] = useState(false);
   const [copiado, setCopiado] = useState(false);
+  const elementoPrevioRef = useRef(null);
+  const botonCerrarSuperiorRef = useRef(null);
 
   // Reinicia el panel desplegable cada vez que cambia el resultado o se abre el modal
   useEffect(() => {
@@ -33,9 +35,12 @@ export default function ModalResultadoPago({
     setCopiado(false);
   }, [resultado, abierto]);
 
-  // Cierre accesible mediante la tecla Escape
+  // Cierre accesible mediante la tecla Escape y devolución de foco al cerrar
   useEffect(() => {
     if (!abierto) return undefined;
+
+    elementoPrevioRef.current = document.activeElement;
+    botonCerrarSuperiorRef.current?.focus();
 
     const manejarTecla = (evento) => {
       if (evento.key === 'Escape') {
@@ -44,7 +49,12 @@ export default function ModalResultadoPago({
     };
 
     window.addEventListener('keydown', manejarTecla);
-    return () => window.removeEventListener('keydown', manejarTecla);
+    return () => {
+      window.removeEventListener('keydown', manejarTecla);
+      if (elementoPrevioRef.current && typeof elementoPrevioRef.current.focus === 'function') {
+        elementoPrevioRef.current.focus();
+      }
+    };
   }, [abierto, alCerrar]);
 
   if (!abierto || !resultado) {
@@ -88,12 +98,12 @@ export default function ModalResultadoPago({
   } else if (esDuplicado) {
     configuracionVisual = {
       circulo:
-        'bg-amber-100 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400',
-      tituloColor: 'text-amber-700 dark:text-amber-400',
+        'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-400',
+      tituloColor: 'text-amber-800 dark:text-amber-400',
       titulo: '¡PAGO DUPLICADO RECHAZADO!',
       etiquetaMotivo: 'Comprobante ya cobrado anteriormente',
       cajaMotivo:
-        'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200',
+        'border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200',
       Icono: X
     };
   }
@@ -128,12 +138,13 @@ export default function ModalResultadoPago({
       <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-2xl transition-colors duration-300 dark:border-slate-800 dark:bg-[#181a20] dark:text-slate-100 sm:p-6">
         {/* Botón discreto X en esquina superior derecha */}
         <button
+          ref={botonCerrarSuperiorRef}
           type="button"
           onClick={alCerrar}
           aria-label="Cerrar ventana"
-          className="absolute right-3.5 top-3.5 flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-transparent text-slate-500 transition-colors hover:border-slate-200 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+          className="absolute right-3.5 top-3.5 flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-transparent text-slate-600 transition-colors hover:border-slate-200 hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-100"
         >
-          <X className="h-5 w-5" />
+          <X className="h-5 w-5" aria-hidden="true" />
         </button>
 
         {/* 1. Encabezado visual de alto impacto */}
@@ -141,7 +152,7 @@ export default function ModalResultadoPago({
           <div
             className={`mb-4 flex h-20 w-20 items-center justify-center rounded-full shadow-sm sm:h-24 sm:w-24 ${configuracionVisual.circulo}`}
           >
-            <IconoPrincipal className="h-12 w-12 stroke-[3] sm:h-14 sm:w-14" />
+            <IconoPrincipal className="h-12 w-12 stroke-[3] sm:h-14 sm:w-14" aria-hidden="true" />
           </div>
 
           <h2
@@ -170,12 +181,16 @@ export default function ModalResultadoPago({
               {datos?.mensaje || 'Pago verificado exitosamente en Binance y registrado en MongoDB.'}
             </p>
           ) : (
-            <div className={`rounded-xl border p-3.5 text-xs leading-relaxed sm:text-sm ${configuracionVisual.cajaMotivo}`}>
+            <div
+              role="alert"
+              aria-live="polite"
+              className={`rounded-xl border p-3.5 text-xs leading-relaxed sm:text-sm ${configuracionVisual.cajaMotivo}`}
+            >
               <div className="mb-1 flex items-center gap-1.5 font-bold">
                 {esDuplicado ? (
-                  <ShieldAlert className="h-4 w-4 shrink-0" />
+                  <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
                 ) : (
-                  <AlertCircle className="h-4 w-4 shrink-0" />
+                  <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 )}
                 <span>{configuracionVisual.etiquetaMotivo}</span>
               </div>
