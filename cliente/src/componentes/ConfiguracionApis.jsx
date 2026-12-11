@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   KeyRound,
   ShieldCheck,
@@ -14,24 +14,53 @@ import {
   Lock,
   Copy,
   Check,
-  BookOpen
+  BookOpen,
+  CreditCard
 } from 'lucide-react';
-import { guardarClavesApiEmpresa } from '../servicios/apiPagos.js';
+import {
+  guardarClavesApiEmpresa,
+  obtenerEstadoSuscripcion,
+  guardarConfiguracionPlataforma
+} from '../servicios/apiPagos.js';
 import { usarSesion } from '../contexto/ContextoSesion.jsx';
 
 const IP_SERVIDOR_CONFIANZA = '5.222.94.239';
+const BINANCE_PAY_ID_POR_DEFECTO = '58970158';
 
 export default function ConfiguracionApis() {
   const { empresa, actualizarEmpresa } = usarSesion();
+  const esSuperAdmin = empresa?.rol === 'superadmin';
 
   const [claveApiBinance, setClaveApiBinance] = useState('');
   const [secretoApiBinance, setSecretoApiBinance] = useState('');
   const [claveApiGemini, setClaveApiGemini] = useState('');
+  const [binancePayIdAdmin, setBinancePayIdAdmin] = useState(BINANCE_PAY_ID_POR_DEFECTO);
   const [mostrarClaves, setMostrarClaves] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [mensajeExito, setMensajeExito] = useState('');
   const [mensajeError, setMensajeError] = useState('');
   const [ipCopiada, setIpCopiada] = useState(false);
+
+  useEffect(() => {
+    if (!esSuperAdmin) return undefined;
+    let activo = true;
+
+    const cargarPayIdAdmin = async () => {
+      try {
+        const estado = await obtenerEstadoSuscripcion();
+        if (activo && estado?.datosPago?.binancePayId) {
+          setBinancePayIdAdmin(estado.datosPago.binancePayId);
+        }
+      } catch {
+        // Mantiene 58970158 por defecto
+      }
+    };
+
+    cargarPayIdAdmin();
+    return () => {
+      activo = false;
+    };
+  }, [esSuperAdmin]);
 
   const copiarIpServidor = async () => {
     try {
@@ -57,21 +86,31 @@ export default function ConfiguracionApis() {
       return;
     }
 
-    if (!envioAlgunoBinance && !claveApiGemini.trim()) {
+    if (!envioAlgunoBinance && !claveApiGemini.trim() && !esSuperAdmin) {
       setMensajeError('Ingresa al menos una credencial nueva para guardar cambios.');
       return;
     }
 
     setGuardando(true);
     try {
-      const respuesta = await guardarClavesApiEmpresa({
-        claveApiBinance: claveApiBinance.trim(),
-        secretoApiBinance: secretoApiBinance.trim(),
-        claveApiGemini: claveApiGemini.trim()
-      });
+      if (envioAlgunoBinance || claveApiGemini.trim()) {
+        const respuesta = await guardarClavesApiEmpresa({
+          claveApiBinance: claveApiBinance.trim(),
+          secretoApiBinance: secretoApiBinance.trim(),
+          claveApiGemini: claveApiGemini.trim()
+        });
 
-      if (respuesta?.empresa) {
-        actualizarEmpresa(respuesta.empresa);
+        if (respuesta?.empresa) {
+          actualizarEmpresa(respuesta.empresa);
+        }
+      }
+
+      if (esSuperAdmin) {
+        await guardarConfiguracionPlataforma({
+          binancePayId: binancePayIdAdmin.trim() || BINANCE_PAY_ID_POR_DEFECTO,
+          apiKeyBinance: claveApiBinance.trim(),
+          secretKeyBinance: secretoApiBinance.trim()
+        });
       }
 
       // Limpia inmediatamente las claves en texto plano de la memoria del navegador
@@ -79,7 +118,9 @@ export default function ConfiguracionApis() {
       setSecretoApiBinance('');
       setClaveApiGemini('');
       setMensajeExito(
-        respuesta?.mensaje || 'Credenciales cifradas y guardadas correctamente.'
+        esSuperAdmin
+          ? 'Credenciales de Binance y Binance Pay ID cifrados y guardados correctamente.'
+          : 'Credenciales cifradas y guardadas correctamente.'
       );
     } catch (error) {
       setMensajeError(
@@ -256,6 +297,39 @@ export default function ConfiguracionApis() {
           </div>
 
           <form onSubmit={manejarGuardar} className="space-y-4">
+            {esSuperAdmin && (
+              <div className="rounded-xl border border-amber-300 bg-amber-50/70 p-3.5 dark:border-amber-500/35 dark:bg-amber-500/10">
+                <label
+                  htmlFor="config-pay-id-superadmin"
+                  className="mb-1.5 flex items-center justify-between gap-2 text-xs font-bold text-amber-950 dark:text-amber-300"
+                >
+                  <span>Binance Pay ID para Cobro de Suscripciones</span>
+                  <span className="font-normal text-amber-800 dark:text-amber-400">
+                    Visible a los clientes
+                  </span>
+                </label>
+                <div className="relative">
+                  <CreditCard
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-700 dark:text-amber-400"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="config-pay-id-superadmin"
+                    type="text"
+                    autoComplete="off"
+                    value={binancePayIdAdmin}
+                    onChange={(e) => setBinancePayIdAdmin(e.target.value)}
+                    disabled={guardando}
+                    placeholder="58970158"
+                    className="min-h-[44px] w-full rounded-xl border border-amber-300 bg-white py-2.5 pl-9 pr-3.5 font-mono text-sm font-bold text-slate-900 placeholder-slate-500 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:border-amber-500/40 dark:bg-slate-900 dark:text-white"
+                  />
+                </div>
+                <p className="mt-1.5 text-[11px] text-slate-700 dark:text-slate-300">
+                  Tus llaves de Binance guardadas abajo se utilizan automáticamente para confirmar los pagos de 5 USDT que recibas en este Pay ID.
+                </p>
+              </div>
+            )}
+
             <div>
               <label
                 htmlFor="config-api-binance"

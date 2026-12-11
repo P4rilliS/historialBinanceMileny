@@ -14,7 +14,7 @@ import {
 import InterruptorTema from './InterruptorTema.jsx';
 import BotonInstalarApp from './BotonInstalarApp.jsx';
 
-const PESTANAS_BASE = [
+const PESTANAS_EMPRESA = [
   {
     id: 'verificar',
     etiqueta: 'Verificar Pago',
@@ -24,6 +24,27 @@ const PESTANAS_BASE = [
   {
     id: 'historial',
     etiqueta: 'Historial y Reportes',
+    etiquetaCorta: 'Historial',
+    icono: History
+  },
+  {
+    id: 'configurar',
+    etiqueta: 'Configurar APIs',
+    etiquetaCorta: 'APIs',
+    icono: KeyRound
+  }
+];
+
+const PESTANAS_SUPERADMIN = [
+  {
+    id: 'superadmin',
+    etiqueta: 'Empresas y Membresías',
+    etiquetaCorta: 'Empresas',
+    icono: Crown
+  },
+  {
+    id: 'historial',
+    etiqueta: 'Historial',
     etiquetaCorta: 'Historial',
     icono: History
   },
@@ -104,18 +125,7 @@ export default function BarraNavegacion({
   const esSuperAdmin = empresa?.rol === 'superadmin';
   const binancePendiente = empresa && !empresa.binanceConfigurado;
 
-  const pestanas = esSuperAdmin
-    ? [
-        ...PESTANAS_BASE,
-        {
-          id: 'superadmin',
-          etiqueta: 'Panel Admin',
-          etiquetaCorta: 'Admin',
-          icono: Crown,
-          destacada: true
-        }
-      ]
-    : PESTANAS_BASE;
+  const pestanas = esSuperAdmin ? PESTANAS_SUPERADMIN : PESTANAS_EMPRESA;
 
   const badgeSuscripcion = !esSuperAdmin
     ? calcularResumenSuscripcion(empresa, infoSuscripcion)
@@ -131,7 +141,7 @@ export default function BarraNavegacion({
           <div className="flex min-w-0 flex-nowrap items-center justify-between gap-2">
             <button
               type="button"
-              onClick={() => alCambiarPestana('verificar')}
+              onClick={() => alCambiarPestana(esSuperAdmin ? 'superadmin' : 'verificar')}
               className="flex min-h-[40px] min-w-0 cursor-pointer items-center gap-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 sm:gap-2.5"
             >
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-amber-300 bg-amber-100 text-amber-800 shadow-sm dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-400 sm:h-10 sm:w-10">
@@ -176,9 +186,7 @@ export default function BarraNavegacion({
           {/* Pestañas de navegación responsivas */}
           <nav
             aria-label="Navegación principal"
-            className={`grid w-full gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1 transition-colors duration-300 dark:border-slate-800 dark:bg-[#181a20] lg:flex lg:w-auto lg:items-center ${
-              esSuperAdmin ? 'grid-cols-4' : 'grid-cols-3'
-            }`}
+            className="grid w-full grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1 transition-colors duration-300 dark:border-slate-800 dark:bg-[#181a20] lg:flex lg:w-auto lg:items-center"
           >
             {pestanas.map((pestana) => {
               const Icono = pestana.icono;

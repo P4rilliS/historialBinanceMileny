@@ -43,8 +43,8 @@ export default function ModalSuscripcion({
 
   const estaBloqueada = Boolean(infoSuscripcion?.bloqueada);
   const montoMensual = datosPago?.montoMensualUsdt ?? 5;
-  const binancePayId = datosPago?.binancePayId || '';
-  const nombreReceptor = datosPago?.nombreReceptorPay || '';
+  const binancePayId = datosPago?.binancePayId || '58970158';
+  const nombreReceptor = datosPago?.nombreReceptorPay || 'Auditoría Binance IA';
   const instrucciones =
     datosPago?.instruccionesPago ||
     `Envía exactamente ${montoMensual} USDT mediante Binance Pay al ID indicado y sube el capture o pega el ID de orden para activar tu cuenta al instante.`;
@@ -547,7 +547,7 @@ export default function ModalSuscripcion({
                 ) : (
                   <>
                     <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                    <span>Verificar Pago y Activar 30 Días</span>
+                    <span>Verificar Pago y Desbloquear Cuenta</span>
                   </>
                 )}
               </button>

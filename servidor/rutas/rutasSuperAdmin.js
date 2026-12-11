@@ -16,12 +16,13 @@ const enrutadorSuperAdmin = express.Router();
 enrutadorSuperAdmin.use(verificarSesion, verificarSuperAdmin);
 
 const TREINTA_DIAS_MS = 30 * 24 * 60 * 60 * 1000;
+const BINANCE_PAY_ID_POR_DEFECTO = '58970158';
 
 /**
  * Proyecta de forma segura la configuración global sin revelar claves API descifradas.
  */
 const proyectarConfiguracionSegura = (configuracion) => ({
-  binancePayId: configuracion.binancePayId || '',
+  binancePayId: configuracion.binancePayId || BINANCE_PAY_ID_POR_DEFECTO,
   nombreReceptorPay: configuracion.nombreReceptorPay || '',
   instruccionesPago: configuracion.instruccionesPago || '',
   montoMensualUsdt: configuracion.montoMensualUsdt ?? 5,
@@ -104,6 +105,39 @@ enrutadorSuperAdmin.get('/panel', async (_peticion, respuesta) => {
     return respuesta.status(500).json({
       exito: false,
       mensaje: `No se pudo cargar el panel de administración: ${error.message}`
+    });
+  }
+});
+
+/**
+ * GET /api/superadmin/pagos
+ * Devuelve el historial completo de pagos de mensualidades realizados por las empresas,
+ * ordenados del más reciente al más antiguo, con populate de nombreEmpresa y correo.
+ */
+enrutadorSuperAdmin.get('/pagos', async (_peticion, respuesta) => {
+  try {
+    const pagos = await PagoSuscripcion.find()
+      .populate('empresaId', 'nombreEmpresa correo')
+      .sort({ fechaTransaccion: -1, fechaRegistro: -1 })
+      .lean();
+
+    const totalUsdtRecaudado = pagos
+      .filter((pago) => pago.estado === 'aprobado')
+      .reduce((acumulado, pago) => acumulado + (Number(pago.montoUsdt) || 0), 0);
+
+    return respuesta.status(200).json({
+      exito: true,
+      pagos,
+      resumen: {
+        totalUsdtRecaudado: Number(totalUsdtRecaudado.toFixed(2)),
+        cantidadPagos: pagos.length
+      }
+    });
+  } catch (error) {
+    console.error('❌ Error en GET /api/superadmin/pagos:', error);
+    return respuesta.status(500).json({
+      exito: false,
+      mensaje: `No se pudo obtener el historial de pagos recibidos: ${error.message}`
     });
   }
 });

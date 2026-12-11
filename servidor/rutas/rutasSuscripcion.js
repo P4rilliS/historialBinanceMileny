@@ -18,6 +18,8 @@ const enrutadorSuscripcion = express.Router();
 enrutadorSuscripcion.use(verificarSesion);
 
 const TREINTA_DIAS_MS = 30 * 24 * 60 * 60 * 1000;
+const BINANCE_PAY_ID_POR_DEFECTO = '58970158';
+const MONTO_MENSUAL_POR_DEFECTO = 5;
 
 const TIPOS_MIME_PERMITIDOS = [
   'image/jpeg',
@@ -61,14 +63,72 @@ const procesarImagenSuscripcion = (peticion, respuesta, siguiente) => {
 const obtenerOCrearConfiguracionGlobal = async () => {
   let configuracion = await ConfiguracionPlataforma.findOne({ claveUnica: 'global' });
   if (!configuracion) {
-    configuracion = await ConfiguracionPlataforma.create({ claveUnica: 'global' });
+    configuracion = await ConfiguracionPlataforma.create({
+      claveUnica: 'global',
+      binancePayId: BINANCE_PAY_ID_POR_DEFECTO,
+      montoMensualUsdt: MONTO_MENSUAL_POR_DEFECTO
+    });
+  } else if (!configuracion.binancePayId) {
+    configuracion.binancePayId = BINANCE_PAY_ID_POR_DEFECTO;
+    await configuracion.save();
   }
   return configuracion;
 };
 
 /**
+ * Obtiene y descifra en memoria las llaves API de Binance del Super Administrador.
+ * Prioriza el perfil Empresa con rol 'superadmin' (o correo CORREO_SUPERADMIN)
+ * y usa ConfiguracionPlataforma como respaldo si el perfil del superadmin estuviera vacío.
+ */
+const obtenerCredencialesCobroSuperAdmin = async (configuracion) => {
+  const correoAdminEnv = (process.env.CORREO_SUPERADMIN || '').trim().toLowerCase();
+
+  const filtroSuperAdmin = correoAdminEnv
+    ? { $or: [{ rol: 'superadmin' }, { correo: correoAdminEnv }] }
+    : { rol: 'superadmin' };
+
+  const cuentaSuperAdmin = await Empresa.findOne(filtroSuperAdmin).select(
+    'claveApiBinanceCifrada secretoApiBinanceCifrado'
+  );
+
+  // 1. Prioridad: llaves ya guardadas en la cuenta del Super Administrador
+  if (
+    cuentaSuperAdmin?.claveApiBinanceCifrada &&
+    cuentaSuperAdmin?.secretoApiBinanceCifrado
+  ) {
+    return {
+      disponible: true,
+      origen: 'PERFIL_SUPERADMIN',
+      claveApiBinance: descifrarTexto(cuentaSuperAdmin.claveApiBinanceCifrada),
+      secretoApiBinance: descifrarTexto(cuentaSuperAdmin.secretoApiBinanceCifrado)
+    };
+  }
+
+  // 2. Respaldo: llaves almacenadas en ConfiguracionPlataforma
+  if (
+    configuracion?.apiKeyBinanceCifrada &&
+    configuracion?.secretKeyBinanceCifrada
+  ) {
+    return {
+      disponible: true,
+      origen: 'CONFIGURACION_PLATAFORMA',
+      claveApiBinance: descifrarTexto(configuracion.apiKeyBinanceCifrada),
+      secretoApiBinance: descifrarTexto(configuracion.secretKeyBinanceCifrada)
+    };
+  }
+
+  return {
+    disponible: false,
+    origen: null,
+    claveApiBinance: '',
+    secretoApiBinance: ''
+  };
+};
+
+/**
  * GET /api/suscripcion/estado
- * Devuelve el estado de suscripción, tiempo restante y datos públicos de cobro por Binance Pay.
+ * Devuelve el estado de suscripción, tiempo restante y datos públicos de cobro por Binance Pay
+ * con Pay ID por defecto '58970158' y monto mensual de 5 USDT.
  */
 enrutadorSuscripcion.get('/estado', async (peticion, respuesta) => {
   try {
@@ -82,6 +142,14 @@ enrutadorSuscripcion.get('/estado', async (peticion, respuesta) => {
 
     await sincronizarEstadoEmpresa(empresa);
     const configuracion = await obtenerOCrearConfiguracionGlobal();
+
+    let cobroAutomaticoDisponible = false;
+    try {
+      const credenciales = await obtenerCredencialesCobroSuperAdmin(configuracion);
+      cobroAutomaticoDisponible = credenciales.disponible;
+    } catch {
+      cobroAutomaticoDisponible = false;
+    }
 
     const ahoraMs = Date.now();
     const vencimientoMs = empresa.fechaVencimientoSuscripcion
@@ -106,16 +174,14 @@ enrutadorSuscripcion.get('/estado', async (peticion, respuesta) => {
             empresa.estadoSuscripcion === 'suspendida')
       },
       datosPago: {
-        binancePayId: configuracion.binancePayId || '',
-        nombreReceptorPay: configuracion.nombreReceptorPay || '',
-        montoMensualUsdt: configuracion.montoMensualUsdt ?? 5,
-        instruccionesPago: configuracion.instruccionesPago || '',
+        binancePayId: configuracion.binancePayId || BINANCE_PAY_ID_POR_DEFECTO,
+        nombreReceptorPay: configuracion.nombreReceptorPay || 'Auditoría Binance IA',
+        montoMensualUsdt: configuracion.montoMensualUsdt ?? MONTO_MENSUAL_POR_DEFECTO,
+        instruccionesPago:
+          configuracion.instruccionesPago ||
+          'Envía exactamente 5 USDT mediante Binance Pay al ID indicado y sube el capture o pega el ID de orden para activar tu cuenta al instante.',
         diasPruebaGratuita: configuracion.diasPruebaGratuita ?? 3,
-        cobroAutomaticoDisponible: Boolean(
-          configuracion.llavesConfiguradas &&
-            configuracion.apiKeyBinanceCifrada &&
-            configuracion.secretKeyBinanceCifrada
-        )
+        cobroAutomaticoDisponible
       }
     });
   } catch (error) {
@@ -129,8 +195,9 @@ enrutadorSuscripcion.get('/estado', async (peticion, respuesta) => {
 
 /**
  * POST /api/suscripcion/verificar-pago
- * Valida automáticamente un pago de mensualidad (por defecto 5 USDT) en Binance Pay
- * usando las llaves cifradas del Super Administrador y suma 30 días al instante.
+ * Valida automáticamente un pago de mensualidad (>= 5 USDT) en Binance Pay
+ * usando las llaves API guardadas en la cuenta del Super Administrador
+ * (con respaldo en ConfiguracionPlataforma) y suma 30 días al instante.
  */
 enrutadorSuscripcion.post(
   '/verificar-pago',
@@ -146,19 +213,28 @@ enrutadorSuscripcion.post(
       }
 
       const configuracion = await obtenerOCrearConfiguracionGlobal();
-      const montoMinimoRequerido = Number(configuracion.montoMensualUsdt) || 5;
+      const montoMinimoRequerido =
+        Number(configuracion.montoMensualUsdt) || MONTO_MENSUAL_POR_DEFECTO;
 
-      // Verificar que el Super Admin ya haya configurado sus llaves de cobro
-      if (
-        !configuracion.llavesConfiguradas ||
-        !configuracion.apiKeyBinanceCifrada ||
-        !configuracion.secretKeyBinanceCifrada
-      ) {
+      // Descifrar llaves de cobro desde el perfil del Super Admin (o respaldo global)
+      let credencialesCobro;
+      try {
+        credencialesCobro = await obtenerCredencialesCobroSuperAdmin(configuracion);
+      } catch {
+        return respuesta.status(500).json({
+          exito: false,
+          etapa: 'CONFIGURACION_PLATAFORMA',
+          mensaje:
+            'No se pudieron descifrar las llaves de cobro del administrador. Contacta a soporte.'
+        });
+      }
+
+      if (!credencialesCobro.disponible) {
         return respuesta.status(503).json({
           exito: false,
           etapa: 'CONFIGURACION_PLATAFORMA',
           mensaje:
-            'El administrador aún no ha vinculado sus llaves de cobro de Binance Pay. Intenta nuevamente más tarde o comunícate con soporte.'
+            'El administrador aún no ha vinculado sus llaves API de Binance en su perfil. Intenta más tarde o contacta soporte.'
         });
       }
 
@@ -167,7 +243,7 @@ enrutadorSuscripcion.post(
         .trim();
       let datosIA = null;
 
-      // Paso 1: Si se subió imagen, analizar con el servicio de IA para extraer el ID de orden
+      // Paso 1: Si se subió imagen, analizar con IA para extraer el ID de orden/transacción
       if (peticion.file) {
         try {
           datosIA = await analizarComprobanteConGemini(
@@ -226,25 +302,10 @@ enrutadorSuscripcion.post(
         });
       }
 
-      // Paso 3: Descifrar llaves del Super Admin en memoria y consultar Binance Pay
-      let claveApiSuperAdmin = '';
-      let secretoApiSuperAdmin = '';
-
-      try {
-        claveApiSuperAdmin = descifrarTexto(configuracion.apiKeyBinanceCifrada);
-        secretoApiSuperAdmin = descifrarTexto(configuracion.secretKeyBinanceCifrada);
-      } catch {
-        return respuesta.status(500).json({
-          exito: false,
-          etapa: 'CONFIGURACION_PLATAFORMA',
-          mensaje:
-            'No se pudieron descifrar las llaves de cobro de la plataforma. Contacta al administrador.'
-        });
-      }
-
+      // Paso 3: Consultar Binance Pay usando las llaves del Super Administrador
       const resultadoBinance = await verificarPagoSuscripcionBinancePay(idTransaccionBinance, {
-        claveApiBinance: claveApiSuperAdmin,
-        secretoApiBinance: secretoApiSuperAdmin
+        claveApiBinance: credencialesCobro.claveApiBinance,
+        secretoApiBinance: credencialesCobro.secretoApiBinance
       });
 
       if (!resultadoBinance.encontrado) {
@@ -266,7 +327,7 @@ enrutadorSuscripcion.post(
         });
       }
 
-      // Validar que el monto sea >= montoMensualUsdt (con margen técnico mínimo de 0.0001)
+      // Validar que el monto sea >= montoMensualUsdt (por defecto 5 USDT)
       if (resultadoBinance.monto + 0.0001 < montoMinimoRequerido) {
         return respuesta.status(400).json({
           exito: false,
@@ -276,7 +337,7 @@ enrutadorSuscripcion.post(
         });
       }
 
-      // Validar duplicado por idOficial si difiere del ID ingresado (ej. orderId vs transactionId)
+      // Validar duplicado por idOficial si difiere del ID ingresado
       const idOficialFinal = resultadoBinance.idOficial || idTransaccionBinance;
       if (idOficialFinal !== idTransaccionBinance) {
         const duplicadoOficial = await PagoSuscripcion.findOne({
@@ -294,7 +355,7 @@ enrutadorSuscripcion.post(
         }
       }
 
-      // Paso 4: Registrar el pago y sumar 30 días a la suscripción de la empresa
+      // Paso 4: Registrar el pago y sumar 30 días a la suscripción de la empresa cliente
       try {
         const nuevoPago = await PagoSuscripcion.create({
           empresaId: empresa._id,

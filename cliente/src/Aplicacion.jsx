@@ -10,6 +10,7 @@ import ModalResultadoPago from './componentes/ModalResultadoPago.jsx';
 import ModalSuscripcion from './componentes/ModalSuscripcion.jsx';
 import PanelSuperAdmin from './componentes/PanelSuperAdmin.jsx';
 import HistorialReportes from './componentes/HistorialReportes.jsx';
+import HistorialPagosSuperAdmin from './componentes/HistorialPagosSuperAdmin.jsx';
 import ConfiguracionApis from './componentes/ConfiguracionApis.jsx';
 import BannerCookies from './componentes/BannerCookies.jsx';
 import ModalDocumentoLegal from './componentes/ModalDocumentoLegal.jsx';
@@ -61,12 +62,17 @@ export default function Aplicacion() {
   useEffect(() => {
     if (estaAutenticado) {
       cargarEstadoSuscripcion();
+      if (empresa?.rol === 'superadmin') {
+        setPestanaActiva((actual) => (actual === 'verificar' ? 'superadmin' : actual));
+      } else {
+        setPestanaActiva((actual) => (actual === 'superadmin' ? 'verificar' : actual));
+      }
     } else {
       setInfoSuscripcion(null);
       setDatosPagoSuscripcion(null);
       setModalSuscripcionAbierto(false);
     }
-  }, [estaAutenticado, cargarEstadoSuscripcion]);
+  }, [estaAutenticado, empresa?.rol, cargarEstadoSuscripcion]);
 
   const abrirAcceso = (modo) => {
     setModoAccesoInicial(modo);
@@ -290,7 +296,7 @@ export default function Aplicacion() {
             </div>
           )}
 
-        {pestanaActiva === 'verificar' && (
+        {pestanaActiva === 'verificar' && !esSuperAdmin && (
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             <div className="min-w-0 lg:col-span-5">
               <CargadorComprobante
@@ -308,13 +314,17 @@ export default function Aplicacion() {
           </div>
         )}
 
-        {pestanaActiva === 'historial' && (
-          <HistorialReportes contadorRecarga={contadorRecargaHistorial} />
-        )}
+        {pestanaActiva === 'historial' &&
+          (esSuperAdmin ? (
+            <HistorialPagosSuperAdmin />
+          ) : (
+            <HistorialReportes contadorRecarga={contadorRecargaHistorial} />
+          ))}
 
         {pestanaActiva === 'configurar' && <ConfiguracionApis />}
 
-        {pestanaActiva === 'superadmin' && esSuperAdmin && <PanelSuperAdmin />}
+        {(pestanaActiva === 'superadmin' || (esSuperAdmin && pestanaActiva === 'verificar')) &&
+          esSuperAdmin && <PanelSuperAdmin />}
       </main>
 
       <footer className="border-t border-slate-200 bg-white py-5 transition-colors duration-300 dark:border-slate-800 dark:bg-[#0b0e11]">
@@ -357,6 +367,11 @@ export default function Aplicacion() {
         alIrAConfigurarApis={() => {
           setModalAbierto(false);
           setPestanaActiva('configurar');
+        }}
+        alAbrirSuscripcion={() => {
+          setModalAbierto(false);
+          cargarEstadoSuscripcion();
+          setModalSuscripcionAbierto(true);
         }}
       />
 

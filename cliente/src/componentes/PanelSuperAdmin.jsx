@@ -34,13 +34,13 @@ import { formatearFechaHora, formatearMonto } from '../utilidades/formato.js';
 const IP_SERVIDOR_CONFIANZA = '5.222.94.239';
 
 const PESTANAS_ADMIN = [
-  { id: 'configuracion', etiqueta: 'Configuración de Cobros y Mis APIs', corta: 'Cobros y APIs', icono: Settings },
   { id: 'empresas', etiqueta: 'Empresas Registradas', corta: 'Empresas', icono: Building2 },
+  { id: 'configuracion', etiqueta: 'Cobros y Tarifas', corta: 'Cobros', icono: Settings },
   { id: 'pagos', etiqueta: 'Pagos Recibidos (USDT)', corta: 'Pagos USDT', icono: Receipt }
 ];
 
 export default function PanelSuperAdmin() {
-  const [pestanaAdmin, setPestanaAdmin] = useState('configuracion');
+  const [pestanaAdmin, setPestanaAdmin] = useState('empresas');
   const [cargando, setCargando] = useState(true);
   const [errorCarga, setErrorCarga] = useState('');
 
@@ -87,7 +87,7 @@ export default function PanelSuperAdmin() {
       setPagosSuscripcion(datos.pagosSuscripcion || []);
       if (datos.configuracion) {
         setConfigActual(datos.configuracion);
-        setBinancePayId(datos.configuracion.binancePayId || '');
+        setBinancePayId(datos.configuracion.binancePayId || '58970158');
         setNombreReceptorPay(datos.configuracion.nombreReceptorPay || '');
         setInstruccionesPago(datos.configuracion.instruccionesPago || '');
         setMontoMensualUsdt(String(datos.configuracion.montoMensualUsdt ?? 5));

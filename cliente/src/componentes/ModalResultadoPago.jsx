@@ -10,7 +10,8 @@ import {
   Clock,
   ShieldAlert,
   KeyRound,
-  AlertCircle
+  AlertCircle,
+  CreditCard
 } from 'lucide-react';
 import {
   formatearMonto,
@@ -22,7 +23,8 @@ export default function ModalResultadoPago({
   abierto,
   alCerrar,
   resultado,
-  alIrAConfigurarApis
+  alIrAConfigurarApis,
+  alAbrirSuscripcion
 }) {
   const [mostrarDetalles, setMostrarDetalles] = useState(false);
   const [copiado, setCopiado] = useState(false);
@@ -66,6 +68,14 @@ export default function ModalResultadoPago({
 
   const esAprobado = datos?.exito === true;
   const esDuplicado = Boolean(datos?.esDuplicado === true || codigoEstado === 409);
+  const esSuscripcionVencida = Boolean(
+    !esAprobado &&
+      (codigoEstado === 402 ||
+        datos?.codigo === 'SUSCRIPCION_VENCIDA' ||
+        /suscripci[oó]n.*(vencid|suspendid)|per[ií]odo de prueba.*vencido/i.test(
+          datos?.mensaje || ''
+        ))
+  );
 
   const ordenRegistro = esDuplicado
     ? datos?.registroOriginal || null
@@ -400,15 +410,35 @@ export default function ModalResultadoPago({
           )}
         </div>
 
-        {/* 4. Botón principal de cierre */}
-        <div className="mt-5">
-          <button
-            type="button"
-            onClick={alCerrar}
-            className="flex min-h-[46px] w-full cursor-pointer items-center justify-center rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-slate-950 shadow-sm transition-colors hover:bg-amber-500"
-          >
-            Entendido / Cerrar
-          </button>
+        {/* 4. Botón principal de cierre o acción directa de pago si venció la suscripción */}
+        <div className="mt-5 space-y-2.5">
+          {esSuscripcionVencida && alAbrirSuscripcion ? (
+            <>
+              <button
+                type="button"
+                onClick={alAbrirSuscripcion}
+                className="flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-slate-950 shadow-sm transition-colors hover:bg-amber-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
+              >
+                <CreditCard className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Pagar 5 USDT y Activar Cuenta Ahora</span>
+              </button>
+              <button
+                type="button"
+                onClick={alCerrar}
+                className="flex min-h-[42px] w-full cursor-pointer items-center justify-center rounded-xl border border-slate-300 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                Cerrar
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={alCerrar}
+              className="flex min-h-[46px] w-full cursor-pointer items-center justify-center rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-slate-950 shadow-sm transition-colors hover:bg-amber-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
+            >
+              Entendido / Cerrar
+            </button>
+          )}
         </div>
       </div>
     </div>

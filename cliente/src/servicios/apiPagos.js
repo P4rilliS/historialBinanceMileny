@@ -225,6 +225,11 @@ export const obtenerPanelSuperAdmin = async () => {
   return respuesta.data;
 };
 
+export const obtenerPagosSuperAdmin = async () => {
+  const respuesta = await clienteHttp.get('/superadmin/pagos');
+  return respuesta.data;
+};
+
 export const guardarConfiguracionPlataforma = async (datosConfiguracion) => {
   const respuesta = await clienteHttp.post('/superadmin/configuracion', datosConfiguracion);
   return respuesta.data;

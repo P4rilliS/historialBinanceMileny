@@ -9,7 +9,7 @@ const esquemaConfiguracionPlataforma = new mongoose.Schema(
     },
     binancePayId: {
       type: String,
-      default: '',
+      default: '58970158',
       trim: true
     },
     nombreReceptorPay: {
