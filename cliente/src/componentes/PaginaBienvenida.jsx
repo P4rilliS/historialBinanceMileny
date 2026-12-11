@@ -326,7 +326,7 @@ export default function PaginaBienvenida({
             <div className="min-w-0 space-y-5 lg:col-span-6">
               <div className="animar-entrada-hero inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-100 px-3.5 py-1.5 text-xs font-bold text-amber-900 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300">
                 <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Plataforma Multiempresa · API Solo Lectura</span>
+                <span>3 días de prueba gratuita · Luego 5 USDT/mes por Binance Pay</span>
               </div>
 
               <h1
@@ -663,38 +663,65 @@ export default function PaginaBienvenida({
           </div>
         </section>
 
-        {/* Llamado final a la acción */}
+        {/* Plan transparente: 3 días gratis + 5 USDT/mes */}
         <section
-          aria-labelledby="titulo-cta-final"
-          className="mx-auto w-full max-w-7xl px-3 pb-16 sm:px-6"
+          aria-labelledby="titulo-plan-transparente"
+          className="grupo-revelado mx-auto w-full max-w-7xl px-3 pb-16 sm:px-6"
         >
-          <div className="rounded-2xl border border-amber-300 bg-white p-6 text-center shadow-sm transition-colors duration-300 dark:border-amber-500/35 dark:bg-[#181a20] dark:shadow-none sm:p-10">
-            <h2
-              id="titulo-cta-final"
-              className="text-xl font-extrabold text-slate-900 dark:text-white sm:text-2xl"
-            >
-              Comienza a auditar tus cobros de Binance hoy mismo
-            </h2>
-            <p className="mx-auto mt-2 max-w-xl text-xs leading-relaxed text-slate-700 dark:text-slate-300 sm:text-sm">
-              Crea el espacio aislado de tu empresa, guarda tus credenciales de Solo Lectura cifradas y verifica tu primer comprobante en segundos.
-            </p>
-            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-              <button
-                type="button"
-                onClick={alIrARegistrarEmpresa}
-                className="flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-amber-400 px-6 py-2.5 text-sm font-bold text-slate-950 transition-colors hover:bg-amber-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
-              >
-                <UserPlus className="h-4 w-4" aria-hidden="true" />
-                <span>Registrar Gratis</span>
-              </button>
-              <button
-                type="button"
-                onClick={alIrAIniciarSesion}
-                className="flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-6 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
-              >
-                <LogIn className="h-4 w-4" aria-hidden="true" />
-                <span>Iniciar Sesión</span>
-              </button>
+          <div className="tarjeta-revelado rounded-2xl border border-amber-300 bg-white p-6 shadow-sm transition-colors duration-300 dark:border-amber-500/35 dark:bg-[#181a20] dark:shadow-none sm:p-10">
+            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+              <div className="space-y-3 text-center lg:col-span-7 lg:text-left">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800 dark:border-emerald-500/35 dark:bg-emerald-500/20 dark:text-emerald-300">
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  Plan Único Transparente
+                </span>
+                <h2
+                  id="titulo-plan-transparente"
+                  className="text-xl font-extrabold text-slate-900 dark:text-white sm:text-3xl"
+                >
+                  Empieza con 3 días de prueba gratuita
+                </h2>
+                <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300 sm:text-sm">
+                  Al registrar tu empresa obtienes acceso completo durante{' '}
+                  <strong className="text-slate-900 dark:text-white">3 días sin costo</strong> para auditar pagos reales con Inteligencia Artificial, bloqueo anti-duplicados y reportes PDF. Al finalizar la prueba, mantén tu cuenta activa con una suscripción mensual de{' '}
+                  <strong className="text-slate-900 dark:text-white">5 USDT</strong> pagadera directamente con{' '}
+                  <strong className="text-slate-900 dark:text-white">Binance Pay</strong> y activación automática en segundos.
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center dark:border-slate-800 dark:bg-slate-900 lg:col-span-5">
+                <p className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400">
+                  Suscripción Empresarial
+                </p>
+                <div className="mt-2 flex items-baseline justify-center gap-1.5">
+                  <span className="text-4xl font-black text-slate-900 dark:text-white">5 USDT</span>
+                  <span className="text-sm font-semibold text-slate-600 dark:text-slate-400">
+                    / mes
+                  </span>
+                </div>
+                <p className="mt-1 text-xs font-semibold text-emerald-800 dark:text-emerald-400">
+                  Incluye 3 días iniciales gratis · Pago directo vía Binance Pay
+                </p>
+
+                <div className="mt-5 flex flex-col gap-2.5 sm:flex-row lg:flex-col">
+                  <button
+                    type="button"
+                    onClick={alIrARegistrarEmpresa}
+                    className="flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-amber-400 px-6 py-2.5 text-sm font-bold text-slate-950 transition-colors hover:bg-amber-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
+                  >
+                    <UserPlus className="h-4 w-4" aria-hidden="true" />
+                    <span>Probar 3 Días Gratis</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={alIrAIniciarSesion}
+                    className="flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-2.5 text-sm font-bold text-slate-900 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:border-slate-700 dark:bg-[#181a20] dark:text-slate-100 dark:hover:bg-slate-800"
+                  >
+                    <LogIn className="h-4 w-4" aria-hidden="true" />
+                    <span>Iniciar Sesión</span>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </section>

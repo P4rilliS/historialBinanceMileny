@@ -159,9 +159,81 @@ export const obtenerHistorialPagos = async (filtros = {}) => {
 };
 
 /**
- * Consulta el estado de salud del servidor y la conexión a MongoDB.
+ * Consulta el estado de salud del servidor y la conexión a la base de datos.
  */
 export const consultarSaludServidor = async () => {
   const respuesta = await clienteHttp.get('/salud');
+  return respuesta.data;
+};
+
+// ============================================================================
+// SUSCRIPCIONES Y RENOVACIÓN POR BINANCE PAY
+// ============================================================================
+
+export const obtenerEstadoSuscripcion = async () => {
+  const respuesta = await clienteHttp.get('/suscripcion/estado');
+  return respuesta.data;
+};
+
+export const verificarPagoSuscripcion = async ({
+  archivoComprobante,
+  idTransaccionBinance
+}) => {
+  const formulario = new FormData();
+
+  if (archivoComprobante) {
+    formulario.append('comprobante', archivoComprobante);
+  }
+  if (idTransaccionBinance && idTransaccionBinance.trim()) {
+    formulario.append('idTransaccionBinance', idTransaccionBinance.trim());
+  }
+
+  try {
+    const respuesta = await clienteHttp.post('/suscripcion/verificar-pago', formulario, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+    return {
+      codigoEstado: respuesta.status,
+      datos: respuesta.data
+    };
+  } catch (error) {
+    if (error.response) {
+      return {
+        codigoEstado: error.response.status,
+        datos: error.response.data
+      };
+    }
+    return {
+      codigoEstado: 0,
+      datos: {
+        exito: false,
+        mensaje:
+          'No se pudo conectar con el servidor para validar el pago de suscripción.'
+      }
+    };
+  }
+};
+
+// ============================================================================
+// PANEL DE SUPER ADMINISTRADOR
+// ============================================================================
+
+export const obtenerPanelSuperAdmin = async () => {
+  const respuesta = await clienteHttp.get('/superadmin/panel');
+  return respuesta.data;
+};
+
+export const guardarConfiguracionPlataforma = async (datosConfiguracion) => {
+  const respuesta = await clienteHttp.post('/superadmin/configuracion', datosConfiguracion);
+  return respuesta.data;
+};
+
+export const actualizarSuscripcionEmpresa = async (empresaId, datosActualizacion) => {
+  const respuesta = await clienteHttp.patch(
+    `/superadmin/empresas/${empresaId}/suscripcion`,
+    datosActualizacion
+  );
   return respuesta.data;
 };

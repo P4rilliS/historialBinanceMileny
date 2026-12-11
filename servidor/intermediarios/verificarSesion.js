@@ -42,6 +42,13 @@ export const verificarSesion = (peticion, respuesta, siguiente) => {
 
     peticion.empresaId = cargaUtil.empresaId;
     peticion.correoEmpresa = cargaUtil.correo || '';
+    peticion.usuario = {
+      empresaId: cargaUtil.empresaId,
+      correo: cargaUtil.correo || '',
+      rol: cargaUtil.rol || 'empresa',
+      estadoSuscripcion: cargaUtil.estadoSuscripcion || 'prueba',
+      fechaVencimientoSuscripcion: cargaUtil.fechaVencimientoSuscripcion || null
+    };
     return siguiente();
   } catch {
     return respuesta.status(401).json({

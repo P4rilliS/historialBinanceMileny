@@ -1,5 +1,7 @@
 import mongoose from 'mongoose';
 
+const TRES_DIAS_MS = 3 * 24 * 60 * 60 * 1000;
+
 const esquemaEmpresa = new mongoose.Schema(
   {
     nombreEmpresa: {
@@ -20,6 +22,24 @@ const esquemaEmpresa = new mongoose.Schema(
     contrasenaHash: {
       type: String,
       required: [true, 'La contraseña encriptada es obligatoria']
+    },
+    rol: {
+      type: String,
+      enum: ['superadmin', 'empresa'],
+      default: 'empresa'
+    },
+    estadoSuscripcion: {
+      type: String,
+      enum: ['prueba', 'activa', 'vencida', 'suspendida'],
+      default: 'prueba'
+    },
+    fechaVencimientoSuscripcion: {
+      type: Date,
+      default: () => new Date(Date.now() + TRES_DIAS_MS)
+    },
+    diasPruebaOtorgados: {
+      type: Number,
+      default: 3
     },
     claveApiBinanceCifrada: {
       type: String,

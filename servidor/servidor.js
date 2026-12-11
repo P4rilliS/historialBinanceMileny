@@ -6,6 +6,8 @@ import cors from 'cors';
 import { conectarBaseDatos, obtenerEstadoBaseDatos } from './configuracion/baseDatos.js';
 import enrutadorAutenticacion from './rutas/rutasAutenticacion.js';
 import enrutadorPagos from './rutas/rutasPagos.js';
+import enrutadorSuscripcion from './rutas/rutasSuscripcion.js';
+import enrutadorSuperAdmin from './rutas/rutasSuperAdmin.js';
 
 const archivoActual = fileURLToPath(import.meta.url);
 const directorioServidor = path.dirname(archivoActual);
@@ -22,7 +24,7 @@ aplicacion.use(express.urlencoded({ extended: true }));
 aplicacion.get('/api/salud', (_peticion, respuesta) => {
   respuesta.status(200).json({
     exito: true,
-    servicio: 'Auditoría Binance IA (Multiempresa)',
+    servicio: 'Auditoría Binance IA (SaaS Multiempresa)',
     baseDatos: obtenerEstadoBaseDatos(),
     geminiRespaldoConfigurado: Boolean(process.env.CLAVE_API_GEMINI),
     marcaTiempo: new Date().toISOString()
@@ -34,6 +36,13 @@ aplicacion.use('/api/autenticacion', enrutadorAutenticacion);
 
 // Rutas privadas de auditoría y verificación de pagos (aisladas por empresa)
 aplicacion.use('/api/pagos', enrutadorPagos);
+aplicacion.use('/api/auditoria', enrutadorPagos);
+
+// Rutas de suscripción y renovación automática por Binance Pay
+aplicacion.use('/api/suscripcion', enrutadorSuscripcion);
+
+// Rutas protegidas del Panel de Super Administrador
+aplicacion.use('/api/superadmin', enrutadorSuperAdmin);
 
 // Ruta no encontrada
 aplicacion.use((_peticion, respuesta) => {
@@ -57,13 +66,15 @@ const iniciarServidor = async () => {
     await conectarBaseDatos();
   } catch (error) {
     console.warn(
-      '⚠️ El servidor continuará iniciando sin conexión inmediata a MongoDB. Verifica URI_MONGODB o acceso a red:',
+      '⚠️ El servidor continuará iniciando sin conexión inmediata a la base de datos. Verifica URI_MONGODB o acceso a red:',
       error.message
     );
   }
 
   aplicacion.listen(puertoServidor, () => {
-    console.log(`🚀 Servidor Auditoría Binance IA (Multiempresa) activo en http://localhost:${puertoServidor}`);
+    console.log(
+      `🚀 Servidor Auditoría Binance IA (SaaS Multiempresa) activo en http://localhost:${puertoServidor}`
+    );
   });
 };
 

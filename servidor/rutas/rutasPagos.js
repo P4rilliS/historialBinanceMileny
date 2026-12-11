@@ -3,6 +3,7 @@ import multer from 'multer';
 import Empresa from '../modelos/Empresa.js';
 import Transaccion from '../modelos/Transaccion.js';
 import { verificarSesion } from '../intermediarios/verificarSesion.js';
+import { verificarSuscripcion } from '../middlewares/verificarSuscripcion.js';
 import { descifrarTexto } from '../utilidades/cifrado.js';
 import { analizarComprobanteConGemini } from '../servicios/servicioGemini.js';
 import { verificarPagoEnBinance } from '../servicios/servicioBinance.js';
@@ -78,7 +79,11 @@ const registrarIntentoDuplicado = async (registroExistente) => {
  * Protegida por JWT. Aísla todas las consultas y registros al empresaId de la sesión
  * y descifra en memoria las credenciales API exclusivas de esa empresa.
  */
-enrutadorPagos.post('/verificar', procesarArchivoComprobante, async (peticion, respuesta) => {
+enrutadorPagos.post(
+  '/verificar',
+  verificarSuscripcion,
+  procesarArchivoComprobante,
+  async (peticion, respuesta) => {
   try {
     const empresaId = peticion.empresaId;
     const empresa = await Empresa.findById(empresaId);

@@ -273,3 +273,89 @@ export const verificarPagoEnBinance = async (idTransaccionBuscado, credencialesE
       'No se encontró ninguna transacción recibida y acreditada con ese identificador en Binance Pay ni en el historial de depósitos/transferencias internas de tu empresa.'
   };
 };
+
+/**
+ * Verifica exclusivamente en Binance Pay (/sapi/v1/pay/transactions) un pago de suscripción
+ * recibido en la cuenta del Super Administrador, usando marca de tiempo sincronizada y recvWindow 60000.
+ *
+ * @param {string} idTransaccionBuscado
+ * @param {{ claveApiBinance: string, secretoApiBinance: string }} credencialesSuperAdmin
+ */
+export const verificarPagoSuscripcionBinancePay = async (
+  idTransaccionBuscado,
+  credencialesSuperAdmin = {}
+) => {
+  const claveApiBinance = credencialesSuperAdmin?.claveApiBinance?.trim() || '';
+  const secretoApiBinance = credencialesSuperAdmin?.secretoApiBinance?.trim() || '';
+
+  if (!claveApiBinance || !secretoApiBinance) {
+    return {
+      encontrado: false,
+      motivo:
+        'El administrador de la plataforma aún no ha configurado las llaves de cobro de Binance Pay.'
+    };
+  }
+
+  const idObjetivo = normalizarIdentificador(idTransaccionBuscado);
+  if (!idObjetivo) {
+    return {
+      encontrado: false,
+      motivo: 'El ID de orden o transacción de Binance Pay está vacío.'
+    };
+  }
+
+  try {
+    const respuestaPay = await consultarEndpointPrivadoBinance(
+      '/sapi/v1/pay/transactions',
+      { limit: 100 },
+      { claveApiBinance, secretoApiBinance }
+    );
+
+    const listaTransacciones = Array.isArray(respuestaPay?.data) ? respuestaPay.data : [];
+
+    const coincidencia = listaTransacciones.find((registro) => {
+      const idOrden = normalizarIdentificador(registro.orderId);
+      const idOperacion = normalizarIdentificador(registro.transactionId);
+      return idOrden === idObjetivo || idOperacion === idObjetivo;
+    });
+
+    if (!coincidencia) {
+      return {
+        encontrado: false,
+        motivo:
+          'No se encontró ningún pago recibido en Binance Pay con ese ID de orden/transacción. Verifica el número e intenta nuevamente.'
+      };
+    }
+
+    const montoNumerico = parseFloat(coincidencia.amount);
+    if (!Number.isFinite(montoNumerico) || montoNumerico <= 0) {
+      return {
+        encontrado: false,
+        motivo:
+          'La operación hallada en Binance Pay no corresponde a un cobro recibido (monto no positivo).'
+      };
+    }
+
+    const moneda = String(coincidencia.currency || '').trim().toUpperCase();
+    const remitente =
+      coincidencia.payerInfo?.name ||
+      coincidencia.payerInfo?.binanceId ||
+      coincidencia.payerInfo?.accountId ||
+      'Cliente Binance Pay';
+
+    return {
+      encontrado: true,
+      idOficial: String(coincidencia.orderId || coincidencia.transactionId),
+      monto: montoNumerico,
+      moneda,
+      remitente: String(remitente),
+      fechaBinance: formatearFechaBinance(coincidencia.transactionTime),
+      detalleCrudo: coincidencia
+    };
+  } catch (error) {
+    return {
+      encontrado: false,
+      motivo: `Error al consultar Binance Pay para validar la suscripción: ${interpretarErrorBinance(error)}`
+    };
+  }
+};
