@@ -7,6 +7,10 @@ import { verificarSesion } from '../intermediarios/verificarSesion.js';
 import { verificarSuperAdmin } from '../middlewares/verificarSuperAdmin.js';
 import { cifrarTexto, enmascararClave } from '../utilidades/cifrado.js';
 import {
+  calcularContabilidadAbono,
+  calcularMontoFaltanteActual
+} from '../utilidades/contabilidadSuscripcion.js';
+import {
   construirPerfilPublico,
   sincronizarEstadoEmpresa
 } from '../controladores/controladorAutenticacion.js';
@@ -67,10 +71,33 @@ enrutadorSuperAdmin.get('/panel', async (_peticion, respuesta) => {
       conteoAuditoriasCrudo.map((item) => [String(item._id), item.totalAuditorias])
     );
 
-    const empresas = empresasDocs.map((empresa) => ({
-      ...construirPerfilPublico(empresa),
-      cantidadAuditorias: mapaAuditorias.get(String(empresa._id)) || 0
-    }));
+    const costoMensualUsdt = Number(configuracion.montoMensualUsdt) || 5;
+
+    const empresas = empresasDocs.map((empresa) => {
+      const saldoAcumuladoUsdt = Number((empresa.saldoAcumuladoUsdt || 0).toFixed(2));
+      const totalPagadoHistoricoUsdt = Number(
+        (empresa.totalPagadoHistoricoUsdt || 0).toFixed(2)
+      );
+      const montoFaltanteUsdt = calcularMontoFaltanteActual(
+        saldoAcumuladoUsdt,
+        costoMensualUsdt
+      );
+      const ahoraMs = Date.now();
+      const vencimientoMs = empresa.fechaVencimientoSuscripcion
+        ? new Date(empresa.fechaVencimientoSuscripcion).getTime()
+        : 0;
+      const diasVigentes = Math.max(0, Math.ceil((vencimientoMs - ahoraMs) / (1000 * 60 * 60 * 24)));
+
+      return {
+        ...construirPerfilPublico(empresa),
+        saldoAcumuladoUsdt,
+        totalPagadoHistoricoUsdt,
+        costoMensualUsdt,
+        montoFaltanteUsdt,
+        diasVigentes,
+        cantidadAuditorias: mapaAuditorias.get(String(empresa._id)) || 0
+      };
+    });
 
     const pagosSuscripcion = await PagoSuscripcion.find()
       .populate('empresaId', 'nombreEmpresa correo')
@@ -251,9 +278,72 @@ enrutadorSuperAdmin.patch('/empresas/:id/suscripcion', async (peticion, respuest
       });
     }
 
-    const { accion, fechaVencimientoSuscripcion, estadoSuscripcion } = peticion.body || {};
+    const { accion, fechaVencimientoSuscripcion, estadoSuscripcion, montoUsdt } =
+      peticion.body || {};
 
-    if (accion === 'extender_30_dias') {
+    if (accion === 'abonar_saldo') {
+      const montoNumerico = Number(String(montoUsdt ?? '').replace(',', '.'));
+      if (!Number.isFinite(montoNumerico) || montoNumerico <= 0) {
+        return respuesta.status(400).json({
+          exito: false,
+          mensaje: 'Ingresa un monto válido en USDT mayor a 0 para registrar el abono.'
+        });
+      }
+
+      let configuracion = await ConfiguracionPlataforma.findOne({ claveUnica: 'global' }).lean();
+      const costoMensualUsdt = Number(configuracion?.montoMensualUsdt) || 5;
+
+      const contabilidad = calcularContabilidadAbono({
+        saldoPrevioUsdt: empresa.saldoAcumuladoUsdt || 0,
+        totalPagadoHistoricoPrevioUsdt: empresa.totalPagadoHistoricoUsdt || 0,
+        montoRecibidoUsdt: montoNumerico,
+        costoMensualUsdt,
+        fechaVencimientoActual: empresa.fechaVencimientoSuscripcion
+      });
+
+      const idManualUnico = `ABONO-ADMIN-${Date.now()}-${String(empresa._id).slice(-6)}`;
+
+      const pagoRegistrado = await PagoSuscripcion.create({
+        empresaId: empresa._id,
+        idTransaccionBinance: idManualUnico,
+        montoUsdt: contabilidad.montoRecibidoUsdt,
+        moneda: 'USDT',
+        fechaTransaccion: new Date(),
+        tipoMovimiento: contabilidad.tipoMovimiento,
+        mesesActivados: contabilidad.mesesActivados,
+        diasAgregados: contabilidad.diasAgregados,
+        saldoPrevioUsdt: contabilidad.saldoPrevioUsdt,
+        saldoRestanteUsdt: contabilidad.nuevoSaldoAcumuladoUsdt,
+        montoFaltanteUsdt: contabilidad.montoFaltanteUsdt,
+        estado: 'aprobado',
+        datosVerificacion: {
+          origen: 'ABONO_MANUAL_SUPERADMIN'
+        }
+      });
+
+      empresa.saldoAcumuladoUsdt = contabilidad.nuevoSaldoAcumuladoUsdt;
+      empresa.totalPagadoHistoricoUsdt = contabilidad.nuevoTotalPagadoHistoricoUsdt;
+
+      if (contabilidad.mesesActivados >= 1) {
+        empresa.estadoSuscripcion = 'activa';
+        empresa.fechaVencimientoSuscripcion = contabilidad.nuevaFechaVencimiento;
+      }
+
+      await empresa.save();
+
+      const resumenTexto =
+        contabilidad.mesesActivados >= 1
+          ? `Se abonaron $${contabilidad.montoRecibidoUsdt.toFixed(2)} USDT a ${empresa.nombreEmpresa}: +${contabilidad.mesesActivados} mes(es) (${contabilidad.diasAgregados} días) y saldo a favor de $${contabilidad.nuevoSaldoAcumuladoUsdt.toFixed(2)} USDT.`
+          : `Abono parcial de $${contabilidad.montoRecibidoUsdt.toFixed(2)} USDT acreditado a ${empresa.nombreEmpresa}. Saldo acumulado: $${contabilidad.nuevoSaldoAcumuladoUsdt.toFixed(2)} USDT (faltan $${contabilidad.montoFaltanteUsdt.toFixed(2)} USDT).`;
+
+      return respuesta.status(200).json({
+        exito: true,
+        mensaje: resumenTexto,
+        contabilidad,
+        pago: pagoRegistrado,
+        empresa: construirPerfilPublico(empresa)
+      });
+    } else if (accion === 'extender_30_dias') {
       const baseTiempo = Math.max(
         Date.now(),
         empresa.fechaVencimientoSuscripcion

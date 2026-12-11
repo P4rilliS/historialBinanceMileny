@@ -29,9 +29,30 @@ const esquemaPagoSuscripcion = new mongoose.Schema(
       type: Date,
       default: Date.now
     },
+    tipoMovimiento: {
+      type: String,
+      enum: ['activacion_meses', 'abono_parcial', 'activacion_con_saldo_previo'],
+      default: 'activacion_meses'
+    },
+    mesesActivados: {
+      type: Number,
+      default: 0
+    },
     diasAgregados: {
       type: Number,
-      default: 30
+      default: 0
+    },
+    saldoPrevioUsdt: {
+      type: Number,
+      default: 0
+    },
+    saldoRestanteUsdt: {
+      type: Number,
+      default: 0
+    },
+    montoFaltanteUsdt: {
+      type: Number,
+      default: 0
     },
     estado: {
       type: String,

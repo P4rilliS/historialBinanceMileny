@@ -76,6 +76,8 @@ export const construirPerfilPublico = (empresa) => ({
   estadoSuscripcion: empresa.estadoSuscripcion || 'prueba',
   fechaVencimientoSuscripcion: empresa.fechaVencimientoSuscripcion || null,
   diasPruebaOtorgados: empresa.diasPruebaOtorgados ?? 3,
+  saldoAcumuladoUsdt: Number((empresa.saldoAcumuladoUsdt || 0).toFixed(2)),
+  totalPagadoHistoricoUsdt: Number((empresa.totalPagadoHistoricoUsdt || 0).toFixed(2)),
   binanceConfigurado: Boolean(
     empresa.claveApiBinanceCifrada && empresa.secretoApiBinanceCifrado
   ),

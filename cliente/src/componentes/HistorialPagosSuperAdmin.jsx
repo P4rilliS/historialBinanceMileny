@@ -7,10 +7,13 @@ import {
   Loader2,
   Inbox,
   CheckCircle2,
+  Clock,
   Calendar
 } from 'lucide-react';
 import { obtenerPagosSuperAdmin } from '../servicios/apiPagos.js';
 import { formatearFechaHora, formatearMonto } from '../utilidades/formato.js';
+
+const formatearDolar = (valor) => `$${Number(valor || 0).toFixed(2)} USDT`;
 
 export default function HistorialPagosSuperAdmin() {
   const [pagos, setPagos] = useState([]);
@@ -62,6 +65,18 @@ export default function HistorialPagosSuperAdmin() {
     .filter((p) => p.estado === 'aprobado')
     .reduce((acc, p) => acc + (Number(p.montoUsdt) || 0), 0);
 
+  const resolverResultadoContable = (pago) => {
+    const dias = Number(pago.diasAgregados ?? 0);
+    const meses =
+      pago.mesesActivados !== undefined && pago.mesesActivados !== null
+        ? Number(pago.mesesActivados)
+        : dias > 0
+          ? Math.round(dias / 30)
+          : 0;
+    const esParcial = pago.tipoMovimiento === 'abono_parcial' || meses === 0;
+    return { esParcial, meses, dias };
+  };
+
   return (
     <div className="space-y-5">
       {/* Totalizadores superiores */}
@@ -80,15 +95,15 @@ export default function HistorialPagosSuperAdmin() {
           </p>
           <p className="mt-1 text-[11px] text-slate-700 dark:text-slate-300">
             {busqueda.trim()
-              ? 'Suma filtrada de pagos confirmados por Binance Pay'
-              : 'Suma histórica de mensualidades confirmadas por Binance Pay'}
+              ? 'Suma filtrada de ingresos y abonos confirmados'
+              : 'Suma histórica total de todos los pagos y abonos en USDT'}
           </p>
         </article>
 
         <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors duration-300 dark:border-slate-800 dark:bg-[#181a20] dark:shadow-none sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
-              Pagos de Clientes Confirmados
+              Movimientos de Suscripción Confirmados
             </span>
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
               <Receipt className="h-5 w-5" aria-hidden="true" />
@@ -98,7 +113,7 @@ export default function HistorialPagosSuperAdmin() {
             {busqueda.trim() ? pagosFiltrados.length : resumen.cantidadPagos ?? 0}
           </p>
           <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">
-            Renovaciones automáticas de +30 días acreditadas en la Base de Datos
+            Incluye activaciones de meses completos y abonos parciales acumulados
           </p>
         </article>
       </section>
@@ -147,11 +162,11 @@ export default function HistorialPagosSuperAdmin() {
         </div>
       )}
 
-      {/* Listado de pagos de clientes */}
+      {/* Listado contable de pagos de clientes */}
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors duration-300 dark:border-slate-800 dark:bg-[#181a20] dark:shadow-none sm:p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-extrabold text-slate-900 dark:text-white sm:text-base">
-            Historial de Pagos de Mensualidades Recibidos
+            Historial Contable de Pagos y Abonos Recibidos
           </h2>
           <span className="rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
             {pagosFiltrados.length} registro{pagosFiltrados.length === 1 ? '' : 's'}
@@ -161,62 +176,93 @@ export default function HistorialPagosSuperAdmin() {
         {cargando ? (
           <div className="flex min-h-[200px] flex-col items-center justify-center gap-3 text-sm text-slate-600 dark:text-slate-400">
             <Loader2 className="h-7 w-7 animate-spin text-amber-600 dark:text-amber-400" aria-hidden="true" />
-            <span>Consultando pagos de clientes en la Base de Datos...</span>
+            <span>Consultando movimientos contables en la Base de Datos...</span>
           </div>
         ) : pagosFiltrados.length === 0 ? (
           <div className="flex min-h-[200px] flex-col items-center justify-center gap-2 text-center">
             <Inbox className="h-10 w-10 text-slate-400 dark:text-slate-600" aria-hidden="true" />
             <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              No hay pagos de suscripciones registrados
+              No hay movimientos de suscripciones registrados
             </p>
             <p className="max-w-sm text-xs text-slate-600 dark:text-slate-400">
-              Cuando tus clientes envíen su pago de 5 USDT por Binance Pay y lo verifiquen, aparecerá aquí al instante.
+              Cuando tus clientes envíen pagos o abonos en USDT por Binance Pay, cada movimiento aparecerá detallado aquí.
             </p>
           </div>
         ) : (
           <>
             {/* Vista MÓVIL (< 768px): Tarjetas apiladas */}
             <div className="space-y-3 md:hidden">
-              {pagosFiltrados.map((pago) => (
-                <article
-                  key={pago._id}
-                  className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <h3 className="truncate text-sm font-bold text-slate-900 dark:text-white">
-                        {pago.empresaId?.nombreEmpresa || 'Empresa eliminada'}
-                      </h3>
-                      <p className="truncate text-xs text-slate-600 dark:text-slate-400">
-                        {pago.empresaId?.correo || 'Sin correo'}
+              {pagosFiltrados.map((pago) => {
+                const { esParcial, meses, dias } = resolverResultadoContable(pago);
+                return (
+                  <article
+                    key={pago._id}
+                    className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <h3 className="truncate text-sm font-bold text-slate-900 dark:text-white">
+                          {pago.empresaId?.nombreEmpresa || 'Empresa eliminada'}
+                        </h3>
+                        <p className="truncate text-xs text-slate-600 dark:text-slate-400">
+                          {pago.empresaId?.correo || 'Sin correo'}
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-sm font-black text-emerald-700 dark:text-emerald-400">
+                        {formatearDolar(pago.montoUsdt)}
+                      </span>
+                    </div>
+
+                    <div>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                        ID de Transacción Binance Pay
+                      </p>
+                      <p className="font-mono text-xs font-semibold text-amber-800 break-all dark:text-amber-400">
+                        {pago.idTransaccionBinance}
                       </p>
                     </div>
-                    <span className="shrink-0 text-sm font-black text-emerald-700 dark:text-emerald-400">
-                      {formatearMonto(pago.montoUsdt, pago.moneda || 'USDT')}
-                    </span>
-                  </div>
 
-                  <div>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                      ID de Transacción Binance Pay
-                    </p>
-                    <p className="font-mono text-xs font-semibold text-amber-800 break-all dark:text-amber-400">
-                      {pago.idTransaccionBinance}
-                    </p>
-                  </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                          esParcial
+                            ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300'
+                            : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300'
+                        }`}
+                      >
+                        {esParcial ? (
+                          <Clock className="h-3 w-3" aria-hidden="true" />
+                        ) : (
+                          <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                        )}
+                        {esParcial
+                          ? 'Abono parcial (0 meses)'
+                          : `+${meses} ${meses === 1 ? 'mes' : 'meses'} (${dias} días)`}
+                      </span>
+                    </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2 text-[11px] dark:border-slate-800">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 font-bold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
-                      <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                      +{pago.diasAgregados ?? 30} días acreditados
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-400">
+                    <div className="grid grid-cols-2 gap-2 rounded-lg border border-slate-200 bg-white p-2 text-[11px] dark:border-slate-800 dark:bg-[#181a20]">
+                      <div>
+                        <span className="text-slate-500">Saldo resultante:</span>
+                        <p className="font-bold text-emerald-700 dark:text-emerald-400">
+                          {formatearDolar(pago.saldoRestanteUsdt)}
+                        </p>
+                      </div>
+                      <div>
+                        <span className="text-slate-500">Faltante al pago:</span>
+                        <p className="font-bold text-amber-800 dark:text-amber-300">
+                          {formatearDolar(pago.montoFaltanteUsdt)}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1 border-t border-slate-200 pt-2 text-[11px] text-slate-600 dark:border-slate-800 dark:text-slate-400">
                       <Calendar className="h-3 w-3" aria-hidden="true" />
-                      {formatearFechaHora(pago.fechaTransaccion || pago.fechaRegistro)}
-                    </span>
-                  </div>
-                </article>
-              ))}
+                      <span>{formatearFechaHora(pago.fechaTransaccion || pago.fechaRegistro)}</span>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
 
             {/* Vista ESCRITORIO (>= 768px): Tabla completa */}
@@ -227,41 +273,65 @@ export default function HistorialPagosSuperAdmin() {
                     <th className="px-3 py-3 font-semibold">Fecha y Hora</th>
                     <th className="px-3 py-3 font-semibold">Cliente / Empresa</th>
                     <th className="px-3 py-3 font-semibold">ID Transacción Binance Pay</th>
-                    <th className="px-3 py-3 font-semibold text-right">Monto Pagado</th>
-                    <th className="px-3 py-3 font-semibold text-center">Días Acreditados</th>
+                    <th className="px-3 py-3 font-semibold text-right">Monto Recibido</th>
+                    <th className="px-3 py-3 font-semibold text-center">Resultado Contable</th>
+                    <th className="px-3 py-3 font-semibold text-right">Saldo / Faltante</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                  {pagosFiltrados.map((pago) => (
-                    <tr
-                      key={pago._id}
-                      className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40"
-                    >
-                      <td className="whitespace-nowrap px-3 py-3.5 text-xs text-slate-600 dark:text-slate-300">
-                        {formatearFechaHora(pago.fechaTransaccion || pago.fechaRegistro)}
-                      </td>
-                      <td className="px-3 py-3.5">
-                        <p className="font-bold text-slate-900 dark:text-white">
-                          {pago.empresaId?.nombreEmpresa || 'Empresa eliminada'}
-                        </p>
-                        <p className="text-xs text-slate-600 dark:text-slate-400">
-                          {pago.empresaId?.correo || 'Sin correo'}
-                        </p>
-                      </td>
-                      <td className="max-w-[260px] px-3 py-3.5 font-mono text-xs font-semibold text-amber-800 break-all dark:text-amber-400">
-                        {pago.idTransaccionBinance}
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-3.5 text-right font-black text-emerald-700 dark:text-emerald-400">
-                        {formatearMonto(pago.montoUsdt, pago.moneda || 'USDT')}
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-3.5 text-center">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
-                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          +{pago.diasAgregados ?? 30} días
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
+                  {pagosFiltrados.map((pago) => {
+                    const { esParcial, meses, dias } = resolverResultadoContable(pago);
+                    return (
+                      <tr
+                        key={pago._id}
+                        className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                      >
+                        <td className="whitespace-nowrap px-3 py-3.5 text-xs text-slate-600 dark:text-slate-300">
+                          {formatearFechaHora(pago.fechaTransaccion || pago.fechaRegistro)}
+                        </td>
+                        <td className="px-3 py-3.5">
+                          <p className="font-bold text-slate-900 dark:text-white">
+                            {pago.empresaId?.nombreEmpresa || 'Empresa eliminada'}
+                          </p>
+                          <p className="text-xs text-slate-600 dark:text-slate-400">
+                            {pago.empresaId?.correo || 'Sin correo'}
+                          </p>
+                        </td>
+                        <td className="max-w-[230px] px-3 py-3.5 font-mono text-xs font-semibold text-amber-800 break-all dark:text-amber-400">
+                          {pago.idTransaccionBinance}
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-3.5 text-right font-black text-emerald-700 dark:text-emerald-400">
+                          {formatearDolar(pago.montoUsdt)}
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-3.5 text-center">
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                              esParcial
+                                ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300'
+                                : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300'
+                            }`}
+                          >
+                            {esParcial ? (
+                              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                            ) : (
+                              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            )}
+                            {esParcial
+                              ? 'Abono parcial (0 meses)'
+                              : `+${meses} ${meses === 1 ? 'mes' : 'meses'} (${dias} días)`}
+                          </span>
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-3.5 text-right text-xs">
+                          <p className="font-bold text-emerald-700 dark:text-emerald-400">
+                            Favor: {formatearDolar(pago.saldoRestanteUsdt)}
+                          </p>
+                          <p className="text-[11px] text-amber-800 dark:text-amber-300">
+                            Faltante: {formatearDolar(pago.montoFaltanteUsdt)}
+                          </p>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

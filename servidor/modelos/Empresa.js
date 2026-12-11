@@ -41,6 +41,16 @@ const esquemaEmpresa = new mongoose.Schema(
       type: Number,
       default: 3
     },
+    saldoAcumuladoUsdt: {
+      type: Number,
+      default: 0,
+      min: 0
+    },
+    totalPagadoHistoricoUsdt: {
+      type: Number,
+      default: 0,
+      min: 0
+    },
     claveApiBinanceCifrada: {
       type: String,
       default: ''
