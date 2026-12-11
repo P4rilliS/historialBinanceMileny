@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import InterruptorTema from './InterruptorTema.jsx';
 import BotonInstalarApp from './BotonInstalarApp.jsx';
+import SugerenciaInstalarApp from './SugerenciaInstalarApp.jsx';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -232,31 +233,43 @@ export default function PaginaBienvenida({
         Ir al contenido principal
       </a>
 
-      {/* 1. CABECERA PÚBLICA FIJA */}
+      {/* 1. CABECERA PÚBLICA FIJA EN UNA SOLA FILA LIMPIA */}
       <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white/95 backdrop-blur-md transition-colors duration-300 dark:border-slate-800 dark:bg-[#0b0e11]/95">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-3 py-3 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-300 bg-amber-100 text-amber-800 shadow-sm dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-400">
+        <div className="mx-auto flex w-full max-w-7xl flex-nowrap items-center justify-between gap-2 px-3 py-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-amber-300 bg-amber-100 text-amber-800 shadow-sm dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-400 sm:h-10 sm:w-10">
               <ShieldCheck className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <span className="block truncate text-sm font-extrabold tracking-tight text-slate-900 dark:text-slate-100 sm:text-base lg:text-lg">
+              <span className="block truncate text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-lg">
                 Auditoría Binance IA
               </span>
-              <span className="hidden text-[11px] font-medium text-slate-600 dark:text-slate-400 sm:block">
+              <span className="hidden text-[11px] font-medium text-slate-600 dark:text-slate-400 md:block">
                 Verificación empresarial antifraude
               </span>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-            <BotonInstalarApp compacto />
+          <div className="flex shrink-0 flex-nowrap items-center gap-2 sm:gap-2.5">
+            <BotonInstalarApp className="hidden sm:inline-flex" />
+
             <InterruptorTema />
 
+            {/* Botón compacto único en móvil (< 640px) */}
             <button
               type="button"
               onClick={alIrAIniciarSesion}
-              className="flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-900 transition-colors hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:border-slate-700 dark:bg-[#181a20] dark:text-slate-100 dark:hover:bg-slate-800 sm:px-4 sm:text-sm"
+              className="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-amber-400 px-3 py-1.5 text-xs font-bold text-slate-950 shadow-sm transition-colors hover:bg-amber-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 sm:hidden"
+            >
+              <LogIn className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Entrar</span>
+            </button>
+
+            {/* Botones completos alineados en pantallas sm+ */}
+            <button
+              type="button"
+              onClick={alIrAIniciarSesion}
+              className="hidden min-h-[42px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm font-bold text-slate-900 transition-colors hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:border-slate-700 dark:bg-[#181a20] dark:text-slate-100 dark:hover:bg-slate-800 sm:inline-flex"
             >
               <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Iniciar Sesión</span>
@@ -265,14 +278,17 @@ export default function PaginaBienvenida({
             <button
               type="button"
               onClick={alIrARegistrarEmpresa}
-              className="flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-amber-400 px-3 py-2 text-xs font-bold text-slate-950 shadow-sm transition-colors hover:bg-amber-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 sm:px-4 sm:text-sm"
+              className="hidden min-h-[42px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-amber-400 px-3.5 py-2 text-sm font-bold text-slate-950 shadow-sm transition-colors hover:bg-amber-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 sm:inline-flex"
             >
               <UserPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Registrar Empresa</span>
+              <span>Registrar</span>
             </button>
           </div>
         </div>
       </header>
+
+      {/* Sugerencia automática de instalación PWA (debajo de la cabecera, sin tapar BannerCookies) */}
+      <SugerenciaInstalarApp />
 
       <main id="contenido-principal" className="flex-1">
         {/* 2. SECCIÓN HERO CON PARALLAX MULTICAPA GSAP */}
@@ -331,7 +347,7 @@ export default function PaginaBienvenida({
                   onClick={alIrARegistrarEmpresa}
                   className="flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-amber-400 px-6 py-3 text-sm font-bold text-slate-950 shadow-md transition-colors hover:bg-amber-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
                 >
-                  <span>Registrar Empresa Gratis</span>
+                  <span>Registrar Gratis</span>
                   <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </button>
 
@@ -669,7 +685,7 @@ export default function PaginaBienvenida({
                 className="flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-amber-400 px-6 py-2.5 text-sm font-bold text-slate-950 transition-colors hover:bg-amber-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
               >
                 <UserPlus className="h-4 w-4" aria-hidden="true" />
-                <span>Registrar Empresa Gratis</span>
+                <span>Registrar Gratis</span>
               </button>
               <button
                 type="button"

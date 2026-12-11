@@ -18,8 +18,10 @@ const detectarModoStandalone = () => {
   );
 };
 
-export default function BotonInstalarApp({ compacto = false }) {
-  const [eventoInstalacion, setEventoInstalacion] = useState(null);
+export default function BotonInstalarApp({ compacto = false, className = '' }) {
+  const [eventoInstalacion, setEventoInstalacion] = useState(() =>
+    typeof window !== 'undefined' ? window.__eventoInstalacionPWA || null : null
+  );
   const [esIOS, setEsIOS] = useState(false);
   const [yaInstalada, setYaInstalada] = useState(false);
   const [mostrarGuiaIOS, setMostrarGuiaIOS] = useState(false);
@@ -31,12 +33,18 @@ export default function BotonInstalarApp({ compacto = false }) {
     setEsIOS(detectarEsIOS());
     setYaInstalada(detectarModoStandalone());
 
+    if (window.__eventoInstalacionPWA) {
+      setEventoInstalacion(window.__eventoInstalacionPWA);
+    }
+
     const manejarAntesDeInstalar = (evento) => {
       evento.preventDefault();
+      window.__eventoInstalacionPWA = evento;
       setEventoInstalacion(evento);
     };
 
     const manejarAppInstalada = () => {
+      window.__eventoInstalacionPWA = null;
       setEventoInstalacion(null);
       setYaInstalada(true);
       setMostrarGuiaIOS(false);
@@ -77,10 +85,12 @@ export default function BotonInstalarApp({ compacto = false }) {
   }
 
   const manejarClicInstalar = async () => {
-    if (eventoInstalacion) {
-      eventoInstalacion.prompt();
-      const resultado = await eventoInstalacion.userChoice;
+    const eventoActivo = eventoInstalacion || window.__eventoInstalacionPWA;
+    if (eventoActivo) {
+      eventoActivo.prompt();
+      const resultado = await eventoActivo.userChoice;
       if (resultado?.outcome === 'accepted') {
+        window.__eventoInstalacionPWA = null;
         setEventoInstalacion(null);
       }
       return;
@@ -98,9 +108,9 @@ export default function BotonInstalarApp({ compacto = false }) {
         onClick={manejarClicInstalar}
         aria-label="Instalar aplicación en el dispositivo"
         title="Instalar App"
-        className={`inline-flex min-h-[42px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-amber-300 bg-amber-100 text-xs font-bold text-amber-900 transition-colors hover:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25 ${
+        className={`inline-flex min-h-[42px] shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-amber-300 bg-amber-100 text-xs font-bold text-amber-900 transition-colors hover:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25 ${
           compacto ? 'px-2.5 sm:px-3' : 'px-3 sm:px-3.5 sm:text-sm'
-        }`}
+        } ${className}`}
       >
         {esIOS ? (
           <Smartphone className="h-4 w-4 shrink-0" aria-hidden="true" />

@@ -11,6 +11,7 @@ import HistorialReportes from './componentes/HistorialReportes.jsx';
 import ConfiguracionApis from './componentes/ConfiguracionApis.jsx';
 import BannerCookies from './componentes/BannerCookies.jsx';
 import ModalDocumentoLegal from './componentes/ModalDocumentoLegal.jsx';
+import SugerenciaInstalarApp from './componentes/SugerenciaInstalarApp.jsx';
 import { verificarPago } from './servicios/apiPagos.js';
 
 export default function Aplicacion() {
@@ -144,6 +145,9 @@ export default function Aplicacion() {
         empresa={empresa}
         alCerrarSesion={manejarCerrarSesion}
       />
+
+      {/* Sugerencia automática de instalación PWA en la vista interna */}
+      <SugerenciaInstalarApp />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-3 py-5 sm:px-6 sm:py-7">
         {/* Aviso directo si la empresa aún no ha guardado sus claves de Binance */}

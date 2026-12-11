@@ -41,21 +41,21 @@ export default function BarraNavegacion({
   return (
     <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white/95 backdrop-blur-md transition-colors duration-300 dark:border-slate-800 dark:bg-[#0b0e11]/95">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-3 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:py-3.5">
-        {/* Identidad + empresa activa + controles compactos en móvil */}
-        <div className="flex min-w-0 items-center justify-between gap-2">
+        {/* Identidad + empresa activa + controles compactos en móvil (una sola fila limpia) */}
+        <div className="flex min-w-0 flex-nowrap items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => alCambiarPestana('verificar')}
-            className="flex min-h-[42px] min-w-0 cursor-pointer items-center gap-2.5 text-left focus:outline-none"
+            className="flex min-h-[40px] min-w-0 cursor-pointer items-center gap-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 sm:gap-2.5"
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-300 bg-amber-100 text-amber-800 shadow-sm dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-400">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-amber-300 bg-amber-100 text-amber-800 shadow-sm dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-400 sm:h-10 sm:w-10">
               <ShieldCheck className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <h1 className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-base lg:text-lg">
                 Auditoría Binance IA
               </h1>
-              <div className="flex min-w-0 items-center gap-1.5 text-xs text-amber-800 dark:text-amber-400">
+              <div className="flex min-w-0 items-center gap-1 text-[11px] text-amber-800 dark:text-amber-400 sm:text-xs">
                 <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span className="truncate font-semibold">
                   {empresa?.nombreEmpresa || 'Empresa'}
@@ -64,20 +64,20 @@ export default function BarraNavegacion({
             </div>
           </button>
 
-          {/* Instalar App + Interruptor de tema + Cerrar Sesión en móvil (seguro desde 320px) */}
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 lg:hidden">
-            <BotonInstalarApp compacto />
+          {/* Controles compactos en móvil/tablet sin amontonar (320px–1023px) */}
+          <div className="flex shrink-0 flex-nowrap items-center gap-2 lg:hidden">
+            <BotonInstalarApp compacto className="hidden sm:inline-flex" />
             <InterruptorTema />
 
             <button
               type="button"
               onClick={alCerrarSesion}
-              className="flex min-h-[42px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-700 transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 dark:border-slate-800 dark:bg-[#181a20] dark:text-slate-300 dark:hover:border-rose-500/40 dark:hover:bg-rose-500/10 dark:hover:text-rose-300"
+              className="flex h-10 min-w-[40px] shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-700 transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 dark:border-slate-800 dark:bg-[#181a20] dark:text-slate-300 dark:hover:border-rose-500/40 dark:hover:bg-rose-500/10 dark:hover:text-rose-300 sm:px-3"
               title="Cerrar Sesión"
               aria-label="Cerrar Sesión"
             >
               <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="hidden min-[440px]:inline">Cerrar Sesión</span>
+              <span className="hidden sm:inline">Salir</span>
             </button>
           </div>
         </div>
